@@ -319,9 +319,11 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
       setTimeout(() => {
         // Móvil: si el primer tour queda bajo el pliegue, se lleva el buscador completo bajo la
         // cabecera fija (ciudad e idioma elegidos siguen a la vista; nada queda tapado por la cabecera).
+        // Móvil/tablet: al completarse ciudad + idioma, la tarea pasa a «elegir tour» → el bloque de
+        // resultados («Tours en Bruselas en español») sube bajo la cabecera fija (scroll-margin con
+        // --bt-header-h). Un movimiento por elección final; sin tocar el foco.
         if (mq.matches) {
-          const first = results.querySelector(".sb-tour-card");
-          if (first && first.getBoundingClientRect().top > innerHeight - 96) root.scrollIntoView({ behavior: (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), block: "start" });
+          if (results.querySelector(".sb-tour-card")) stepTours.scrollIntoView({ behavior: (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), block: "start" });
           return;
         }
         stepTours.scrollIntoView({ behavior: (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), block: "nearest" });
@@ -342,8 +344,9 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
       track("home_discovery_filter", { filter: "city", value: selectedCity });
       renderTours(!!selectedLang);
 
-      // Scroll al selector de idioma
-      document.getElementById("sb-step-lang")?.scrollIntoView({ behavior: (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), block: "nearest" });
+      // Scroll al selector de idioma (en móvil, sólo si todavía falta elegir idioma: si la ciudad
+      // lo resolvió sola, el único movimiento es el de los resultados)
+      if (!(mq.matches && selectedLang)) document.getElementById("sb-step-lang")?.scrollIntoView({ behavior: (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), block: "nearest" });
     });
   });
 
@@ -523,6 +526,7 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
     #sb-root[data-stage] #sb-step-tours { animation: none; }
   }
   #sb-root { scroll-margin-top: 80px; }
+  #sb-step-tours { scroll-margin-top: calc(var(--bt-header-h, 5rem) + 0.5rem); }
   @keyframes sb-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
   .sb-lang-resolved {
     margin: 0;
