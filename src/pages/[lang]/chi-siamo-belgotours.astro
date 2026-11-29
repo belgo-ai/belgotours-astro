@@ -1,0 +1,30 @@
+---
+export const prerender = false;
+import AboutLocalized from "@/components/about/AboutLocalized.astro";
+// B11-BRAND-ENTITY-DEFENSE — About IT («Chi siamo»). Presentazione propria per il mercato italiano;
+// fatti = matrice reale (in italiano: free tour, birra e privato a Bruxelles; Bruges solo in spagnolo).
+const { lang } = Astro.params;
+if (lang !== "it") return new Response(null, { status: 404 });
+const canonical = "https://belgotours.com/it/chi-siamo-belgotours";
+const sections = [
+  { h2: "Cosa facciamo", html: `<ul>
+<li><strong>Free tour.</strong> Visite a piedi senza prezzo fisso: prenoti senza pagare nulla e alla fine ognuno lascia il contributo che ritiene giusto. In italiano facciamo il <a href="/it/tours/free-tour-bruxelles">free tour del centro storico di Bruxelles</a> e il <a href="/it/tours/free-tour-birra-bruxelles">free tour della birra</a>.</li>
+<li><strong>Tour privati.</strong> Una guida solo per il tuo gruppo: <a href="/it/tours/tour-privato-bruxelles">invii una richiesta</a> e ti rispondiamo con disponibilità e preventivo prima di confermare.</li>
+</ul>` },
+  { h2: "Dove e in quali lingue", html: `<p>Oggi lavoriamo a Bruxelles e a Bruges. A Bruxelles i free tour si fanno in italiano, spagnolo e inglese, e i tour privati anche in francese. I tour di Bruges sono solo in spagnolo: in italiano proponiamo quindi solo Bruxelles.</p>` },
+  { h2: "Come sono le nostre visite", html: `<p>Tutte si fanno a piedi. Nei free tour il percorso è fisso ed è pubblicato tappa per tappa nella pagina di ogni tour: prima di prenotare sai cosa vedrai, dove inizia e dove finisce. A Bruxelles riconosci la guida al punto d'incontro dall'ombrello giallo di BelgoTours.</p>` },
+  { h2: "Prenotare direttamente", html: `<p>belgotours.com è il nostro sito ufficiale: se prenoti qui, prenoti direttamente con chi fa il tour, e conferma, modifiche e cancellazione arrivano da noi. BelgoTours è presente su <a href="https://www.visit.brussels/en/visitors/venue-details.Belgo-Tours-Free-Tours-of-Brussels.50002834" rel="noopener">visit.brussels</a>, il portale turistico ufficiale di Bruxelles, e puoi leggere le recensioni dei nostri tour su <a href="https://www.guruwalk.com/gurus/mrv2mvqw7co3h5dq82b3" rel="noopener">GuruWalk</a> e <a href="https://www.tripadvisor.com/Attraction_Review-g188644-d20284634-Reviews-BelgoTours-Brussels.html" rel="noopener">Tripadvisor</a>.</p>` },
+];
+---
+<AboutLocalized
+  lang="it"
+  canonical={canonical}
+  title="Chi siamo | BelgoTours, tour a piedi a Bruxelles e Bruges"
+  description="BelgoTours è un operatore locale di visite guidate a piedi a Bruxelles e Bruges: chi siamo, come funzionano i nostri tour e in quali lingue."
+  h1="Chi è BelgoTours"
+  lead="BelgoTours è un operatore di visite guidate a piedi in Belgio. Organizziamo e guidiamo free tour e tour privati a Bruxelles e a Bruges, e quando prenoti su belgotours.com prenoti direttamente con chi fa il tour."
+  imageAlt="Guida di BelgoTours con l'ombrello giallo durante una visita a Bruxelles"
+  sections={sections}
+  cta={{ href: "/it/#tours", label: "Vedi i tour in italiano" }}
+  orgDescription="Operatore di visite guidate a piedi in Belgio: free tour e tour privati a Bruxelles e Bruges."
+/>

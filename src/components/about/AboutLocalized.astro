@@ -1,0 +1,107 @@
+---
+// B11-BRAND-ENTITY-DEFENSE — página About localizada (EN/IT/FR/PT). ENTITY / TRUST OWNER:
+// no posiciona clusters comerciales; enlaza a las fichas reales que los poseen.
+// El ES vive en src/pages/[lang]/sobre-belgotours.astro (congelado).
+// Reglas: sin nombres ni perfiles de guías, sin equipo ni certificaciones, sin teléfono
+// (PHONE_CANONICAL=OWNER_DECISION_PENDING), sin «desde 2020» reforzado, sin dirección.
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+
+interface Section { h2: string; html: string }
+interface Props {
+  lang: "en" | "it" | "fr" | "pt";
+  canonical: string;
+  title: string;
+  description: string;
+  h1: string;
+  lead: string;
+  imageAlt: string;
+  sections: Section[];
+  cta: { href: string; label: string };
+  orgDescription: string;
+}
+const { lang, canonical, title, description, h1, lead, imageAlt, sections, cta, orgDescription } = Astro.props;
+
+// Mismo @id de Organization que las Homes y el About ES: una sola entidad.
+// Sólo propiedades verificadas y ya publicadas en el resto del sitio (sin teléfono ni dirección).
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "@id": `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      inLanguage: lang,
+      isPartOf: { "@id": "https://belgotours.com/#website" },
+      about: { "@id": "https://belgotours.com/#organization" },
+      mainEntity: { "@id": "https://belgotours.com/#organization" },
+    },
+    {
+      "@type": "LocalBusiness",
+      "@id": "https://belgotours.com/#organization",
+      name: "BelgoTours",
+      alternateName: "Belgo Tours",
+      url: "https://belgotours.com",
+      logo: "https://belgotours.com/Logo-belgotours.webp",
+      description: orgDescription,
+      areaServed: [
+        { "@type": "City", name: "Brussels" },
+        { "@type": "City", name: "Bruges" },
+      ],
+      knowsLanguage: ["es", "en", "it", "fr"],
+      sameAs: [
+        "https://www.instagram.com/belgotours/",
+        "https://www.facebook.com/belgotours",
+        "https://www.youtube.com/@belgotours312",
+        "https://www.visit.brussels/en/visitors/venue-details.Belgo-Tours-Free-Tours-of-Brussels.50002834",
+        "https://www.guruwalk.com/gurus/mrv2mvqw7co3h5dq82b3",
+        "https://www.freetour.com/company/53812",
+        "https://www.tripadvisor.com/Attraction_Review-g188644-d20284634-Reviews-BelgoTours-Brussels.html",
+        "https://www.getyourguide.com/belgotours-s240321/",
+        "https://www.google.com/maps?cid=15024289328135069142",
+      ],
+    },
+  ],
+};
+---
+
+<Layout title={title} description={description} canonical={canonical}>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <Header lang={lang} />
+
+  <main class="bg-white">
+    <article class="max-w-3xl mx-auto px-4 py-12 md:py-16">
+      <h1 class="text-3xl md:text-4xl font-bold text-neutral-900">{h1}</h1>
+
+      <div class="mt-6 flex flex-col sm:flex-row sm:items-start gap-6">
+        <p class="bt-lead flex-1" set:html={lead} />
+        <img
+          src="/images/guides/guia-local-belgotours-paraguas-amarillo-bruselas.webp"
+          alt={imageAlt}
+          width="800"
+          height="800"
+          loading="eager"
+          decoding="async"
+          class="w-40 h-40 sm:w-48 sm:h-48 rounded-2xl object-cover shrink-0"
+        />
+      </div>
+
+      <div class="bt-prose mt-10">
+        {sections.map((s) => (
+          <>
+            <h2>{s.h2}</h2>
+            <Fragment set:html={s.html} />
+          </>
+        ))}
+      </div>
+
+      <p class="mt-10">
+        <a href={cta.href} class="bt-btn bt-btn-primary">{cta.label}</a>
+      </p>
+    </article>
+  </main>
+
+  <Footer lang={lang} />
+</Layout>

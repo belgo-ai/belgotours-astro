@@ -67,7 +67,7 @@ const ARTICLES: Record<string, Record<string, Article>> = {
       `
     },
     "free-tour-bruselas-guia-completa": {
-      title: "Free Tour Bruselas: guía completa para reservar",
+      title: "Cómo funciona un free tour en Bruselas: propinas y consejos",
       description: "Todo lo que necesitas saber sobre los free tours en Bruselas: cómo funcionan, qué ver, cuánto dar de propina y cómo reservar el mejor free tour en español.",
       date: "2026-04-10",
       image: "/images/hero/bruselas-hero.webp",
@@ -95,7 +95,7 @@ const ARTICLES: Record<string, Record<string, Article>> = {
         <p>No hay un importe obligatorio, pero la mayoría de los viajeros contribuye entre 10 y 20 euros por persona. Si el tour te ha gustado y el guía ha hecho un buen trabajo, entre 15 y 20 euros es una propina justa.</p>
 
         <h2>¿Por qué elegir BelgoTours para el free tour de Bruselas?</h2>
-        <p>Belgo Tours es un operador local independiente con un equipo de guías que realiza las visitas en español. Nuestro objetivo es ofrecer una experiencia cercana, dinámica y bien organizada para descubrir Bruselas. Puedes reservar tu plaza en <a href="/es/tours/free-tour-bruselas">el free tour de Bruselas en español</a> de forma gratuita y decidir cuánto aportar al final, según tu experiencia.</p>
+        <p>BelgoTours es un operador local independiente con un equipo de guías que realiza las visitas en español. Nuestro objetivo es ofrecer una experiencia cercana, dinámica y bien organizada para descubrir Bruselas. Puedes reservar tu plaza en <a href="/es/tours/free-tour-bruselas">el free tour de Bruselas en español</a> de forma gratuita y decidir cuánto aportar al final, según tu experiencia.</p>
       `
     },
     "que-ver-en-brujas-en-un-dia": {
@@ -152,7 +152,7 @@ const ARTICLES: Record<string, Record<string, Article>> = {
       `
     },
     "free-walking-tour-brussels-guide": {
-      title: "Free Walking Tour Brussels: complete guide",
+      title: "How Free Walking Tours in Brussels Work: Tipping & Practical Advice",
       description: "Everything you need to know about free walking tours in Brussels: how they work, what to see, how much to tip and how to book the best free tour in English.",
       date: "2026-04-10",
       image: "/images/hero/bruselas-hero.webp",
@@ -183,8 +183,9 @@ const ARTICLES: Record<string, Record<string, Article>> = {
 
 const article = ARTICLES[safeLang]?.[slug];
 
+// B11-TECH-HYGIENE: un artículo que no existe es un 404 real (antes 302 al índice = soft 404 / fantasma).
 if (!article) {
-  return Astro.redirect(`/${safeLang}/blog/`);
+  return new Response(null, { status: 404 });
 }
 
 const canonical = `https://belgotours.com/${safeLang}/blog/${slug}`;
@@ -253,16 +254,17 @@ const articleSchema = {
     </div>
 
     <!-- Contenido del artículo -->
-    <div class="prose prose-neutral max-w-none" set:html={article.content} />
+    <div class="prose prose-neutral max-w-none bt-prose" set:html={article.content} />
 
     <!-- CTA final -->
     <div class="mt-14 bg-neutral-900 text-white rounded-2xl p-8 text-center">
       <h2 class="text-xl font-bold mb-2">{article.tourCta.text}</h2>
       <p class="text-neutral-400 text-sm mb-5">
-        {safeLang === 'es' ? 'Reserva gratis · Grupos pequeños · Cancelación gratuita' :
-         safeLang === 'en' ? 'Free booking · Small groups · Free cancellation' :
-         safeLang === 'it' ? 'Prenotazione gratuita · Gruppi piccoli · Cancellazione gratuita' :
-         'Réservation gratuite · Petits groupes · Annulation gratuite'}
+        {/* B11-TECH-HYGIENE: sin «grupos pequeños» (SMALL_GROUPS_GENERIC_CLAIM=FORBIDDEN) */}
+        {safeLang === 'es' ? 'Reserva sin pago previo · Cancelación gratuita' :
+         safeLang === 'en' ? 'Book with no upfront payment · Free cancellation' :
+         safeLang === 'it' ? 'Prenoti senza pagamento anticipato · Cancellazione gratuita' :
+         'Réservation sans paiement préalable · Annulation gratuite'}
       </p>
       <a href={article.tourCta.url}
          class="inline-flex items-center gap-2 bg-yellow-400 hover:bg-yellow-300 text-neutral-900 font-bold px-8 py-3 rounded-xl transition">
@@ -277,9 +279,5 @@ const articleSchema = {
   <Footer lang={safeLang as any} />
 </Layout>
 
-<style>
-  .prose h2 { font-size: 1.4rem; font-weight: 700; margin: 2rem 0 0.75rem; color: #111827; }
-  .prose p { margin: 0 0 1rem; line-height: 1.7; color: #374151; }
-  .prose ul { margin: 0 0 1rem 1.5rem; color: #374151; }
-  .prose li { margin-bottom: 0.4rem; line-height: 1.6; }
-</style>
+<!-- B10 Fase 2C — la tipografía del cuerpo vive en .bt-prose (global.css):
+     estos estilos con scope no llegaban al HTML de set:html -->

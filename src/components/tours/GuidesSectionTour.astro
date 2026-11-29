@@ -9,6 +9,7 @@
  */
 
 import Icon from "@/components/icons/Icon.astro";
+import { aboutPath } from "@/lib/aboutLocales";
 import {
   APPROVED_GUIDE_PHOTO_FALLBACK,
   APPROVED_GUIDE_PHOTO_ALT,
@@ -63,6 +64,16 @@ const texts = {
 };
 
 const t = texts[lang as keyof typeof texts] || texts.es;
+
+// B11-BRAND-ENTITY-DEFENSE — enlace natural de entidad (ficha → About). About = ENTITY/TRUST OWNER;
+// la ficha sigue siendo la dueña de su intención comercial. Una sola frase, visible, sin repetir.
+const ENTITY_LINK: Record<string, { text: string; label: string }> = {
+  es: { text: "Organizado y guiado directamente por BelgoTours.", label: "Quiénes somos" },
+  en: { text: "Run and guided directly by BelgoTours.", label: "About BelgoTours" },
+  it: { text: "Organizzato e guidato direttamente da BelgoTours.", label: "Chi siamo" },
+  fr: { text: "Organisé et guidé directement par BelgoTours.", label: "À propos de BelgoTours" },
+};
+const entityLink = ENTITY_LINK[lang] && aboutPath(lang) ? { ...ENTITY_LINK[lang], href: aboutPath(lang)! } : null;
 
 const title = (titleOverride && String(titleOverride).trim()) || t.title;
 const subtitle = (subtitleOverride && String(subtitleOverride).trim()) || t.subtitle;
@@ -146,24 +157,32 @@ function guideImgAlt(g: (typeof normalizedGuides)[number]) {
     persona concreta) en vez de nada. Mismo componente/markup para
     ambos estados — sólo cambia el encabezado y si se listan guías
     reales o una única tarjeta de equipo. */}
-<section id="guides" class="py-12 md:py-20 bg-white">
+<section id="guides" class="py-12 md:py-16 bg-white border-t border-gray-100">
   <div class="container mx-auto px-4">
     <div class="max-w-6xl mx-auto">
       <!-- Header -->
-      <div class="text-center max-w-3xl mx-auto mb-10">
-        <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-3">
+      <div class="text-center max-w-3xl mx-auto mb-8">
+        <h2 class="bt-h2 mb-3">
           {hasGuides ? title : t.teamTitle}
         </h2>
-        <p class="text-gray-600 text-base md:text-lg">
+        <p class="bt-lead">
           {hasGuides ? subtitle : t.teamSubtitle}
         </p>
+        {entityLink && (
+          <p class="mt-2 text-sm text-gray-600">
+            {entityLink.text}{" "}
+            <a href={entityLink.href} class="font-semibold underline decoration-yellow-400 underline-offset-4">{entityLink.label}</a>
+          </p>
+        )}
       </div>
 
       {hasGuides ? (
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- B10 Fase 2B — fichas compactas centradas (foto + rol + idiomas)
+             en vez de una card grande sola en una rejilla de 4 -->
+        <div class="flex flex-wrap justify-center gap-4">
           {guidesToShow.map((g) => (
-            <article class="rounded-2xl border border-gray-100 bg-white p-6 text-center shadow-card hover:shadow-lg transition">
-              <div class="flex items-center justify-center mb-4">
+            <article class="flex w-full sm:w-auto sm:min-w-[18rem] items-center gap-4 rounded-2xl bg-gray-50 p-4 pr-6 text-left">
+              <div class="shrink-0">
                 {g.fotoUrl ? (
                   <img
                     src={g.fotoUrl}
@@ -172,14 +191,15 @@ function guideImgAlt(g: (typeof normalizedGuides)[number]) {
                     height="120"
                     loading="lazy"
                     decoding="async"
-                    class="w-28 h-28 rounded-full object-cover ring-2 ring-yellow-300"
+                    class="w-20 h-20 rounded-full object-cover ring-2 ring-yellow-400 ring-offset-2 ring-offset-gray-50"
                   />
                 ) : (
-                  <div class="w-28 h-28 rounded-full bg-gray-100 ring-4 ring-yellow-200 flex items-center justify-center text-gray-400">
-                    <Icon name="user" size={36} />
+                  <div class="w-20 h-20 rounded-full bg-white ring-2 ring-yellow-400 ring-offset-2 ring-offset-gray-50 flex items-center justify-center text-gray-500">
+                    <Icon name="user" size={30} />
                   </div>
                 )}
               </div>
+              <div class="min-w-0">
 
               {/* Gate 22D — PUBLIC_GUIDE_NAME=HIDDEN: el nombre
                   personal del guía no se renderiza; sólo el rol
@@ -189,14 +209,15 @@ function guideImgAlt(g: (typeof normalizedGuides)[number]) {
               </h3>
 
               {g.idiomas.length > 0 && (
-                <div class="flex flex-wrap justify-center gap-2 mt-4">
+                <div class="flex flex-wrap gap-1.5 mt-2">
                   {g.idiomas.map((code) => (
-                    <span class="text-[11px] px-2 py-0.5 rounded-full border border-gray-200 text-gray-600 bg-gray-50">
+                    <span class="text-xs px-2 py-0.5 rounded-md bg-white text-gray-700 ring-1 ring-gray-200">
                       {normalizeLangTag(code)}
                     </span>
                   ))}
                 </div>
               )}
+              </div>
             </article>
           ))}
         </div>
@@ -206,11 +227,11 @@ function guideImgAlt(g: (typeof normalizedGuides)[number]) {
         // implicaría, falsamente, que esa persona hace este tour) ni
         // un nombre inventado. Misma tarjeta visual que el estado con
         // guías, con el placeholder neutro ya existente.
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <article class="rounded-2xl border border-gray-100 bg-white p-6 text-center shadow-card">
-            <div class="flex items-center justify-center mb-4">
-              <div class="w-28 h-28 rounded-full bg-gray-100 ring-4 ring-yellow-200 flex items-center justify-center text-gray-400">
-                <Icon name="user" size={36} />
+        <div class="flex flex-wrap justify-center gap-4">
+          <article class="flex w-full sm:w-auto sm:min-w-[18rem] items-center gap-4 rounded-2xl bg-gray-50 p-4 pr-6 text-left">
+            <div class="shrink-0">
+              <div class="w-20 h-20 rounded-full bg-white ring-2 ring-yellow-400 ring-offset-2 ring-offset-gray-50 flex items-center justify-center text-gray-500">
+                <Icon name="user" size={30} />
               </div>
             </div>
             <h3 class="text-lg font-bold text-gray-900">

@@ -2,7 +2,7 @@
 interface Props {
   heroTitle: string;
   heroSubtitle: string;
-  heroDescription: string;
+  heroDescription?: string;
   heroHighlighted?: string;
 }
 
@@ -14,24 +14,26 @@ const {
 } = Astro.props;
 ---
 
-<div class="space-y-4 md:space-y-6">
+<div class="space-y-2 md:space-y-4">
 
   <!-- H1 PRINCIPAL (SEO / GEO) -->
-  <h1 class="text-4xl font-extrabold leading-tight text-white md:text-5xl lg:text-6xl">
+  <h1 class="text-[1.8125rem] font-bold leading-[1.1] tracking-tight text-white sm:text-4xl md:text-5xl lg:text-[3.5rem]">
     {heroTitle}
   </h1>
 
-  <!-- H2 SUBTÍTULO ESTRATÉGICO -->
-  <h2 class="text-xl font-semibold text-yellow-400 md:text-2xl">
+  <!-- H2 SUBTÍTULO ESTRATÉGICO — B10 2A: blanco (el amarillo queda para la acción) -->
+  <h2 class="max-w-xl lg:max-w-none text-base font-medium leading-snug text-white/90 sm:text-lg md:text-xl">
     {heroSubtitle}
   </h2>
 
-  <!-- DESCRIPCIÓN CLARA -->
-  <p class="max-w-2xl text-base text-white/80 md:text-lg">
-    {heroDescription}
-    {heroHighlighted && (
-      <span class="font-semibold text-yellow-400"> {heroHighlighted}</span>
-    )}
-  </p>
+  <!-- DESCRIPCIÓN CLARA (sólo si llega contenido) -->
+  {(heroDescription || heroHighlighted) && (
+    <p class="max-w-2xl text-base text-white/80 md:text-lg">
+      {heroDescription}
+      {heroHighlighted && (
+        <span class="font-semibold text-yellow-400"> {heroHighlighted}</span>
+      )}
+    </p>
+  )}
 
 </div>

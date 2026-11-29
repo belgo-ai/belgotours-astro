@@ -1,0 +1,187 @@
+---
+export const prerender = false;
+
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+
+// B11 — página de entidad de BelgoTours (ENTITY OWNER URL). Sólo ES en
+// este Gate: cualquier otro idioma → 404 (sin fallback disfrazado,
+// B06A). Las futuras versiones usarán su propio slug por idioma
+// (p. ej. `/en/about-belgotours`) y se enlazarán con hreflang cuando
+// existan; no se crean ahora.
+const { lang } = Astro.params;
+if (lang !== "es") {
+  return new Response(null, { status: 404 });
+}
+
+// Canonical fijo, sin trailing slash (política de páginas hoja — B06C).
+const canonical = "https://belgotours.com/es/sobre-belgotours";
+
+// Hechos verificados (ver reports/B11-SEO-GEO/BELGOTOURS-ENTITY-ABOUT-PAGE.md):
+// - año de inicio: NO confirmado (FOUNDING_YEAR_CONFIRMED=NO, propietario 2026-11-29);
+//   el «Since 2020» del perfil de GuruWalk no se usa como hecho;
+// - 2021: belgotours.com archivada el 2021-05-17 con free tours y visitas
+//   privadas en Bruselas y Brujas, en inglés, francés y español;
+// - catálogo actual de Strapi (ciudades, tipos e idiomas de cada tour).
+// Perfiles externos: sólo fichas de la propia BelgoTours, ya verificadas
+// (las mismas que enlaza AuthorityTrust, más el perfil de operador de
+// GuruWalk y de FREETOUR.com).
+const PROFILES = {
+  visitBrussels:
+    "https://www.visit.brussels/en/visitors/venue-details.Belgo-Tours-Free-Tours-of-Brussels.50002834",
+  guruwalk: "https://www.guruwalk.com/gurus/mrv2mvqw7co3h5dq82b3",
+  freetour: "https://www.freetour.com/company/53812",
+  tripadvisor:
+    "https://www.tripadvisor.com/Attraction_Review-g188644-d20284634-Reviews-BelgoTours-Brussels.html",
+  getyourguide: "https://www.getyourguide.com/belgotours-s240321/",
+  // Ficha de Google «Belgo Tours» (Turoperador): web belgotours.com y el
+  // mismo teléfono que el schema de la Home; verificada 2026-11-28.
+  googleMaps: "https://www.google.com/maps?cid=15024289328135069142",
+};
+
+const title = "Sobre BelgoTours | Visitas guiadas a pie en Bélgica";
+const description =
+  "BelgoTours organiza free tours y tours privados a pie en Bruselas y Brujas. Quiénes somos, qué hacemos, en qué idiomas y dónde encontrarnos.";
+
+// Entidad: mismo @id que el LocalBusiness de la Home, para que los
+// buscadores lo traten como una sola entidad. Sólo propiedades
+// verificadas: sin dirección, teléfono ni horario (incoherentes hoy
+// entre fuentes; ver el informe), sin foundingDate (no hay fecha legal).
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "@id": `${canonical}#webpage`,
+      url: canonical,
+      name: title,
+      inLanguage: "es",
+      about: { "@id": "https://belgotours.com/#organization" },
+      mainEntity: { "@id": "https://belgotours.com/#organization" },
+    },
+    {
+      "@type": "LocalBusiness",
+      "@id": "https://belgotours.com/#organization",
+      name: "BelgoTours",
+      alternateName: "Belgo Tours",
+      url: "https://belgotours.com",
+      logo: "https://belgotours.com/Logo-belgotours.webp",
+      description:
+        "Operador de visitas guiadas a pie en Bélgica: free tours y tours privados en Bruselas y Brujas.",
+      areaServed: [
+        { "@type": "City", name: "Bruselas" },
+        { "@type": "City", name: "Brujas" },
+      ],
+      knowsLanguage: ["es", "en", "it", "fr"],
+      sameAs: [
+        "https://www.instagram.com/belgotours/",
+        "https://www.facebook.com/belgotours",
+        "https://www.youtube.com/@belgotours312",
+        PROFILES.visitBrussels,
+        PROFILES.guruwalk,
+        PROFILES.freetour,
+        PROFILES.tripadvisor,
+        PROFILES.getyourguide,
+        PROFILES.googleMaps,
+      ],
+    },
+  ],
+};
+---
+
+<Layout title={title} description={description} canonical={canonical}>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <Header lang="es" />
+
+  <main class="bg-white">
+    <article class="max-w-3xl mx-auto px-4 py-12 md:py-16">
+      <h1 class="text-3xl md:text-4xl font-bold text-neutral-900">Sobre BelgoTours</h1>
+
+      <div class="mt-6 flex flex-col sm:flex-row sm:items-start gap-6">
+        <p class="bt-lead flex-1">
+          BelgoTours es un operador de visitas guiadas a pie en Bélgica. Organizamos y guiamos
+          free tours y tours privados en Bruselas y Brujas, y cuando reservas en belgotours.com
+          reservas directamente con quien hace el tour.
+        </p>
+        <img
+          src="/images/guides/guia-local-belgotours-paraguas-amarillo-bruselas.webp"
+          alt="Guía de BelgoTours durante una visita guiada en Bruselas"
+          width="800"
+          height="800"
+          loading="eager"
+          decoding="async"
+          class="w-40 h-40 sm:w-48 sm:h-48 rounded-2xl object-cover shrink-0"
+        />
+      </div>
+
+      <div class="bt-prose mt-10">
+        {/* B11 (propietario, 2026-11-29): FOUNDING_YEAR_CONFIRMED=NO → sin «Desde 2020».
+            Se conserva el hecho verificado de 2021 (web archivada el 2021-05-17). */}
+        <h2>Nuestra historia</h2>
+        <p>
+          BelgoTours guía visitas a pie en Bruselas. En 2021 ya ofrecía free tours y visitas
+          privadas también en Brujas.
+        </p>
+
+        <h2>Qué hacemos</h2>
+        <ul>
+          <li>
+            <strong>Free tours.</strong> Visitas a pie sin precio fijo: reservas sin pagar nada y al
+            final cada persona aporta lo que considera. En Bruselas hacemos el
+            <a href="/es/tours/free-tour-bruselas">free tour por el centro histórico</a> y el
+            <a href="/es/tours/free-tour-cerveza-bruselas">free tour de la cerveza</a>; en Brujas, el
+            <a href="/es/tours/free-tour-brujas">free tour por la ciudad</a>.
+          </li>
+          <li>
+            <strong>Tours privados.</strong> Una visita sólo para tu grupo, con presupuesto a medida,
+            en <a href="/es/tours/tour-privado-bruselas">Bruselas</a> y en
+            <a href="/es/tours/tour-privado-brujas">Brujas</a>.
+          </li>
+          <li>
+            <strong>Otras experiencias guiadas.</strong> En Bruselas, el
+            <a href="/es/tours/tour-chocolate-cerveza-bruselas">tour de chocolate y cerveza</a>, con
+            degustaciones durante el paseo. Para agencias y empresas tenemos
+            <a href="/es/b2b-collaboration-belgium">colaboraciones B2B</a>.
+          </li>
+        </ul>
+
+        <h2>Dónde y en qué idiomas</h2>
+        <p>
+          Hoy operamos en Bruselas y Brujas. Los free tours de Bruselas se hacen en español, inglés e
+          italiano; el de Brujas, en español. Los tours privados de Bruselas también pueden hacerse en
+          francés. Nuestra intención es sumar poco a poco otras ciudades de Bélgica: cuando haya un
+          recorrido nuevo, aparecerá en esta web con su propio calendario.
+        </p>
+
+        <h2>Cómo son nuestras visitas</h2>
+        <p>
+          Todas se hacen a pie. En los free tours la ruta es fija y está publicada parada a parada en
+          la página de cada tour, así que antes de reservar sabes qué vas a ver, dónde empieza y dónde
+          termina. En Bruselas, en el punto de encuentro, al guía lo reconoces por el paraguas
+          amarillo de BelgoTours.
+        </p>
+
+        <h2>Dónde más encontrarnos</h2>
+        <p>
+          belgotours.com es nuestra web oficial: si reservas un tour o solicitas una visita privada
+          aquí, tratas directamente con BelgoTours, y la confirmación, los cambios y la cancelación te
+          llegan de nosotros. También figuramos en
+          <a href={PROFILES.visitBrussels} rel="noopener">visit.brussels</a>, el portal oficial de
+          turismo de Bruselas, y puedes leer opiniones de nuestros tours en
+          <a href={PROFILES.guruwalk} rel="noopener">GuruWalk</a>,
+          <a href={PROFILES.freetour} rel="noopener">FREETOUR.com</a>,
+          <a href={PROFILES.tripadvisor} rel="noopener">Tripadvisor</a> y
+          <a href={PROFILES.getyourguide} rel="noopener">GetYourGuide</a>. Para cualquier duda, nos
+          puedes escribir por <a href="https://wa.me/32489829468" rel="noopener">WhatsApp</a>.
+        </p>
+      </div>
+
+      <p class="mt-10">
+        <a href="/es/#tours" class="bt-btn bt-btn-primary">Ver todos los tours</a>
+      </p>
+    </article>
+  </main>
+
+  <Footer lang="es" />
+</Layout>

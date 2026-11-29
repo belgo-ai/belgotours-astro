@@ -16,7 +16,7 @@ const texts = {
     },
     links: {
       brand: [
-      { name: "Sobre BelgoTours", href: `/${lang}/` },
+      { name: "Sobre BelgoTours", href: "/es/sobre-belgotours" },
       { name: "Blog", href: `/${lang}/blog/` },
           ],
       help: [
@@ -45,7 +45,7 @@ const texts = {
     },
     links: {
       brand: [
-        { name: "About BelgoTours", href: `/${lang}/` },
+        { name: "About BelgoTours", href: "/en/about-belgotours" },
         { name: "Blog", href: `/${lang}/blog/`  },
       ],
       help: [
@@ -74,7 +74,7 @@ const texts = {
     },
     links: {
       brand: [
-        { name: "À propos de BelgoTours", href: `/${lang}/` },
+        { name: "À propos de BelgoTours", href: "/fr/a-propos-belgotours" },
         { name: "Blog", href: `/${lang}/blog/` },
       ],
       help: [
@@ -103,7 +103,7 @@ const texts = {
     },
     links: {
       brand: [
-        { name: "Chi siamo", href: `/${lang}/` },
+        { name: "Chi siamo", href: "/it/chi-siamo-belgotours" },
         { name: "Blog", href: `/${lang}/blog/`  },
       ],
       help: [
@@ -132,13 +132,13 @@ const texts = {
     },
     links: {
       brand: [
-        { name: "Sobre a BelgoTours", href: `/${lang}/` },
+        { name: "Sobre a BelgoTours", href: "/pt/sobre-a-belgotours" },
         { name: "Blog", href: `/${lang}/blog/`  },
       ],
       help: [
         { name: "Contato (WhatsApp)", href: "https://wa.me/32489829468" },
         { name: "Perguntas frequentes", href: `/${lang}/` },
-        { name: "Cancelamento", href: `/${lang}/terms` },
+        { name: "Cancelamento", href: "/en/terms" }, // B11-TECH-HYGIENE: no existe /pt/terms (404)
       ],
     },
     legal: {
@@ -160,20 +160,27 @@ const social = [
   { name: "Instagram", href: "https://www.instagram.com/belgotours/" },
   { name: "Facebook", href: "https://www.facebook.com/belgotours" },
 ];
+// B11-TECH-HYGIENE: sólo /privacy tiene versión PT; terms, cookies y legal-notice en PT darían 404 →
+// versión EN (x-default del clúster legal).
+const legalHref = (page: string) => (lang === "pt" && page !== "privacy" ? `/en/${page}` : `/${lang}/${page}`);
 ---
 
 <footer id="main-footer" class="bg-[#0A0A0A] text-white">
-  <div class="max-w-6xl mx-auto px-4 py-14 border-t border-white/10">
+  <!-- B10 Fase 2B — más compacto: en móvil las dos columnas de enlaces
+       van lado a lado; enlaces con zona táctil de 32 px -->
+  <div class="max-w-6xl mx-auto px-4 pt-12 pb-8 md:py-14 border-t border-white/10">
 
-    <div class="grid gap-10 md:grid-cols-3">
+    <div class="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3">
 
       <!-- Brand -->
-      <div class="space-y-4">
+      <div class="col-span-2 md:col-span-1 space-y-4">
         <div class="flex items-center gap-3">
           <img
             src="/Logo-belgotours.webp"
             alt="BelgoTours"
-            class="h-12 w-auto object-contain rounded-none"
+            width="261"
+            height="200"
+            class="h-11 w-auto object-contain rounded-none"
             loading="lazy"
           />
           <span class="text-lg font-semibold">BelgoTours</span>
@@ -200,38 +207,69 @@ const social = [
       </div>
 
       <div>
-        <div class="text-sm font-semibold mb-3">{t.sections.brand}</div>
-        <ul class="space-y-2">
+        <div class="text-sm font-semibold mb-2">{t.sections.brand}</div>
+        <ul>
           {t.links.brand.map(l => (
-            <li><a href={l.href} class="text-sm text-white/60 hover:text-white transition">{l.name}</a></li>
+            <li><a href={l.href} class="bt-footer-link">{l.name}</a></li>
           ))}
         </ul>
       </div>
 
       <div>
-        <div class="text-sm font-semibold mb-3">{t.sections.help}</div>
-        <ul class="space-y-2">
+        <div class="text-sm font-semibold mb-2">{t.sections.help}</div>
+        <ul>
           {t.links.help.map(l => (
-            <li><a href={l.href} class="text-sm text-white/60 hover:text-white transition">{l.name}</a></li>
+            <li><a href={l.href} class="bt-footer-link">{l.name}</a></li>
           ))}
         </ul>
       </div>
 
     </div>
 
-    <div class="mt-10 pt-6 border-t border-white/10 flex flex-col md:flex-row gap-4 md:justify-between text-sm text-white/50">
+    <div class="mt-10 pt-6 border-t border-white/10 flex flex-col md:flex-row gap-3 md:items-center md:justify-between text-sm text-white/60">
       <div>© {year} BelgoTours. {t.rights}</div>
-      <div class="flex gap-4 flex-wrap">
-        <a href={`/${lang}/privacy`} class="hover:text-white">{t.legal.privacy}</a>
-        <a href={`/${lang}/cookies`} class="hover:text-white">{t.legal.cookies}</a>
-        <a href={`/${lang}/terms`} class="hover:text-white">{t.legal.terms}</a>
-        <a href={`/${lang}/legal-notice`} class="hover:text-white">{t.legal.legal}</a>
-        <button type="button" id="footer-manage-cookies" class="hover:text-white underline-offset-2 hover:underline bg-transparent border-0 p-0 cursor-pointer text-sm text-white/50">{t.legal.managePrefs}</button>
+      <div class="flex gap-x-5 gap-y-1 flex-wrap">
+        <a href={`/${lang}/privacy`} class="bt-footer-legal">{t.legal.privacy}</a>
+        <a href={legalHref("cookies")} class="bt-footer-legal">{t.legal.cookies}</a>
+        <a href={legalHref("terms")} class="bt-footer-legal">{t.legal.terms}</a>
+        <a href={legalHref("legal-notice")} class="bt-footer-legal">{t.legal.legal}</a>
+        <button type="button" id="footer-manage-cookies" class="bt-footer-legal bg-transparent border-0 p-0 cursor-pointer text-sm">{t.legal.managePrefs}</button>
       </div>
     </div>
 
   </div>
 </footer>
+
+<style>
+  .bt-footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.7);
+    transition: color 0.15s;
+  }
+  .bt-footer-legal {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    color: rgba(255, 255, 255, 0.6);
+    transition: color 0.15s;
+  }
+  .bt-footer-link:hover,
+  .bt-footer-legal:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .bt-footer-link:focus-visible,
+  .bt-footer-legal:focus-visible {
+    outline: 2px solid #facc15;
+    outline-offset: 2px;
+    box-shadow: none;
+    border-radius: 4px;
+  }
+</style>
 
 <script>
   document.getElementById("footer-manage-cookies")?.addEventListener("click", () => {

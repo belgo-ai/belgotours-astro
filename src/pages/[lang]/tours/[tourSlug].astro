@@ -1,12 +1,13 @@
 
 
 ---
+import { bookingName } from "@/lib/bookingNames";
 export const prerender = false;
 
 
 
 import { getTourBySlug, getTourSlugs } from "../../../lib/api.js";
-import { getTourCatalog, getRelatedTours, cityLabel as localizedCityLabel, type TourCity } from "@/lib/tourCatalog";
+import { getTourCatalog, getRelatedTours, cityLabel as localizedCityLabel, formatDuration as catalogDuration, priceLabel, type TourCity } from "@/lib/tourCatalog";
 import Layout from "@/layouts/Layout.astro";
 import Icon from "@/components/icons/Icon.astro";
 
@@ -253,6 +254,17 @@ imagen: mediaUrl(heroMedia?.imagen, "large"),
 imagenSrcSet: mediaSrcSet(heroMedia?.imagen),
 imagenWidth: heroMedia?.imagen?.formats?.large?.width || heroMedia?.imagen?.width || null,
 imagenHeight: heroMedia?.imagen?.formats?.large?.height || heroMedia?.imagen?.height || null,
+// B10 Fase 3 — el original de Strapi (2400 px en los heroes actuales)
+// sólo se ofrece a pantallas anchas: "large" (1000 px) se amplía ×1,44
+// a 1440 px. Mismo archivo ya publicado, sin generar nada nuevo.
+imagenOriginal: heroMedia?.imagen?.url && heroMedia?.imagen?.width > (heroMedia?.imagen?.formats?.large?.width || 0)
+  ? mediaUrl({ url: heroMedia.imagen.url }) + " " + heroMedia.imagen.width + "w"
+  : "",
+// MEDIA-004 — formato "xlarge" (1600 px) de Strapi: sólo en el <source> ≥1280,
+// nunca en el srcset del <img> (móvil a DPR 3 lo elegiría).
+imagenXlarge: heroMedia?.imagen?.formats?.xlarge?.url && heroMedia?.imagen?.formats?.xlarge?.width
+  ? mediaUrl({ url: heroMedia.imagen.formats.xlarge.url }) + " " + heroMedia.imagen.formats.xlarge.width + "w"
+  : "",
 video: heroMedia?.video || "",
 },
 
@@ -306,6 +318,7 @@ consultaWhatsApp: "Consulta por WhatsApp",
 aportacionLibre: "Aportación libre",
 tuDecides: "Tú decides al final",
 pagoAlGuia: "Pago al guía",
+porPersona: "por persona", // B11-BEER-SPECIALS: unidad del precio fijo en el hero
 presupuesto: "Presupuesto",
 microPrivate: "Te contactamos por WhatsApp para definir fecha y precio",
 },
@@ -322,6 +335,7 @@ consultaWhatsApp: "Ask on WhatsApp",
 aportacionLibre: "Pay what you want",
 tuDecides: "You decide at the end",
 pagoAlGuia: "Pay the guide",
+porPersona: "per person", // B11-BEER-SPECIALS: unidad del precio fijo en el hero
 presupuesto: "Quote",
 microPrivate: "We’ll contact you via WhatsApp to define date & price",
 },
@@ -338,6 +352,7 @@ consultaWhatsApp: "Chiedi su WhatsApp",
 aportacionLibre: "Offerta libera",
 tuDecides: "Decidi alla fine",
 pagoAlGuia: "Paghi la guida",
+porPersona: "a persona", // B11-BEER-SPECIALS: unidad del precio fijo en el hero
 presupuesto: "Preventivo",
 microPrivate: "Ti contatteremo su WhatsApp per data e prezzo",
 },
@@ -354,6 +369,7 @@ consultaWhatsApp: "Demander sur WhatsApp",
 aportacionLibre: "Contribution libre",
 tuDecides: "Vous décidez à la fin",
 pagoAlGuia: "Paiement au guide",
+porPersona: "par personne", // B11-BEER-SPECIALS: unidad del precio fijo en el hero
 presupuesto: "Devis",
 microPrivate: "On vous contacte sur WhatsApp pour définir date et prix",
 },
@@ -369,6 +385,7 @@ consultaWhatsApp: "Consulta por WhatsApp",
 aportacionLibre: "Aportación libre",
 tuDecides: "Tú decides al final",
 pagoAlGuia: "Pago al guía",
+porPersona: "por persona", // B11-BEER-SPECIALS: unidad del precio fijo en el hero
 presupuesto: "Presupuesto",
 microPrivate: "Te contactamos por WhatsApp para definir fecha y precio",
 };
@@ -488,7 +505,7 @@ const heroPriceTitle = isPrivate
 ? ui.presupuesto
 : isFree
 ? ui.aportacionLibre
-: `${tour.precioBase}${tour.moneda}`;
+: `${tour.precioBase} ${tour.moneda} ${ui.porPersona}`; // B11-BEER-SPECIALS: «39 € por persona» (precio fijo por persona)
 
 const heroPriceNote = isPrivate
 ? ui.consultaWhatsApp
@@ -513,6 +530,15 @@ return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(tou
 }
 return "";
 })();
+
+// B11 — cómo reconocer al guía en el punto de encuentro, sólo en landings
+// concretas (`idioma:slug`). Sin entrada → la sección queda como antes.
+const MEETING_HINT_BY_SLUG: Record<string, string> = {
+  "es:free-tour-bruselas": "Busca al guía con el paraguas amarillo de BelgoTours y la bandera de España.",
+  "en:free-tour-brussels": "Look for the guide with the yellow BelgoTours umbrella.",
+  "it:free-tour-bruxelles": "Cerca la guida con l'ombrello giallo di BelgoTours.",
+};
+const meetingHint = MEETING_HINT_BY_SLUG[`${lang}:${tour.slug}`] || "";
 
 /* =========================================================
 REVIEWS (schema gating)
@@ -539,7 +565,9 @@ const stripHtml = (html: string) => {
   const text = html
     .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ')
-    .replace(/\s+([.,;:!?])/g, '$1')
+    .replace(lang === 'fr' ? /\s+([.,])/g : /\s+([.,;:!?])/g, '$1')
+    // B11: en francés, espacio fino/insecable antes de « : ; ! ? » (tipografía francesa).
+    .replace(lang === 'fr' ? /\s*([;:!?])(?=\s|$)/g : /(?!)/g, '\u00a0$1')
     .trim();
   if (text.length <= 160) return text;
   const truncated = text.slice(0, 160);
@@ -573,8 +601,10 @@ const canonicalUrl =
 // tenía datos reales disponibles).
 const tourSchema: Record<string, any> = {
   "@context": "https://schema.org",
-  "@type": "Product",
-  "@id": `${canonicalUrl}#product`,
+  // B11-PRIVATE-TOURS: los privados son solicitud de presupuesto (sin precio fijo comprable)
+  // → Service sin Offer. Un Product sin offers/review/aggregateRating sería un ítem inválido.
+  "@type": isPrivate ? "Service" : "Product",
+  "@id": `${canonicalUrl}#${isPrivate ? "service" : "product"}`,
   url: canonicalUrl,
   name: tour.titulo,
   description: metaDescription,
@@ -601,7 +631,10 @@ const tourSchema: Record<string, any> = {
 
   inLanguage: lang,
 
-  offers: {
+  // B11-BEER-SPECIALS (propietario): FREE_TOUR != ZERO_PRICE_PRODUCT. Los free tours (reserva sin pago
+  // previo + aportación libre al final) no tienen precio: Product SIN Offer. Sólo los tours de precio
+  // fijo real (especiales) llevan Offer con su precio visible. Privados: Service sin Offer (ver arriba).
+  offers: (isPrivate || isFree) ? undefined : {
     "@type": "Offer",
     priceCurrency: "EUR",
     price: tour.precioBase && tour.precioBase > 0
@@ -684,7 +717,22 @@ const relatedTours = relatedCatalogItems.map((t) => ({
   slug: t.slug,
   href: `/${lang}/tours/${t.slug}`,
   label: t.titulo,
+  // B10 Fase 2B — sólo presentación: la foto real del tour (hero de
+  // Strapi, la misma de su landing) y sus datos de catálogo
+  hero: t.hero,
+  duration: catalogDuration(t.duracion, lang as "es" | "en" | "it" | "fr"),
+  price: priceLabel(t, lang as "es" | "en" | "it" | "fr"),
 }));
+
+// B10 Fase 3 — foco horizontal del hero en móvil. El hero es vertical
+// (~320×480) y recorta la mitad central de una foto 4:3; para estas
+// fotos el motivo principal no está en el centro. Clave = nombre base
+// del archivo en Strapi (compartido entre idiomas). Sin entrada = centro.
+const HERO_FOCUS_X: Record<string, string> = {
+  free_tour_bruxelles_it: "22%", // torre del Ayuntamiento (Grand-Place)
+  free_tour_brujas_es: "66%", // Rozenhoedkaai + campanario
+};
+const heroFocusX = Object.entries(HERO_FOCUS_X).find(([k]) => (tour.heroMedia?.imagen || "").includes(k))?.[1];
 
 // A11Y-01 — nombre accesible del diálogo de reserva y del botón ✕.
 const dialogTexts: Record<string, { close: string }> = {
@@ -727,10 +775,13 @@ canonical={canonicalUrl}
   });
 </script>
 
-<!-- 2) HERO (dinámico desde Strapi) -->
+<!-- 2) HERO (dinámico desde Strapi)
+     B10 Fase 2A — foto + tipografía + contraste, sin glassmorphism ni caja
+     flotante: precio y CTA en una fila. Velo funcional para leer el texto
+     (desde abajo en móvil, desde la izquierda en escritorio). -->
 <section 
   id="tour-hero"
-  class="relative min-h-[70vh] md:min-h-screen flex items-center justify-center overflow-hidden">
+  class="relative flex items-end md:items-center overflow-hidden min-h-[30rem] md:min-h-[min(84vh,46rem)]">
 <div class="absolute inset-0 z-0">
 {tour.heroMedia?.video ? (
 <video
@@ -742,60 +793,72 @@ loop
 playsinline
 />
 ) : tour.heroMedia?.imagen ? (
+<picture class="contents">
+{(tour.heroMedia.imagenXlarge || tour.heroMedia.imagenOriginal) && (
+<source
+media="(min-width: 1280px)"
+srcset={[tour.heroMedia.imagenSrcSet, tour.heroMedia.imagenXlarge, tour.heroMedia.imagenOriginal].filter(Boolean).join(", ")}
+sizes="100vw"
+/>
+)}
 <img
 src={tour.heroMedia.imagen}
 srcset={tour.heroMedia.imagenSrcSet || undefined}
-sizes="100vw"
+sizes="(max-width: 767px) 700px, 100vw"
 width={tour.heroMedia.imagenWidth || undefined}
 height={tour.heroMedia.imagenHeight || undefined}
 alt={tour.titulo}
-class="w-full h-full object-cover"
+class="w-full h-full object-cover max-md:[object-position:var(--bt-hero-x,50%)_50%]"
+style={heroFocusX ? `--bt-hero-x:${heroFocusX}` : undefined}
 loading="eager"
 fetchpriority="high"
 decoding="async"
 />
+</picture>
 ) : (
 <div class="w-full h-full bg-gray-700"></div>
 )}
-<div class="absolute inset-0 bg-black/45 md:bg-black/50"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/65 to-black/40 md:bg-gradient-to-r md:from-black/75 md:via-black/45 md:to-black/15"></div>
 </div>
 
-<div class="container relative z-10 mx-auto px-4 py-10 md:py-20">
-<div class="max-w-4xl mx-auto text-center text-white">
+<div class="container relative z-10 mx-auto max-w-7xl px-4 pt-16 pb-6 md:py-16">
+<div class="max-w-2xl text-white">
 <!-- Badges -->
-<div class="flex flex-wrap justify-center gap-3 mb-6">
+{(tour.badges?.length || tour.elementosUnicos?.gamificacion) && (
+<div class="flex flex-wrap gap-2 mb-3 md:mb-5">
 {tour.badges?.map((badge) => (
-<span class="bg-yellow-400 text-gray-900 px-4 py-2 rounded-full text-sm font-bold">
+<span class="bg-yellow-400 text-gray-900 px-3 py-1 rounded-md text-xs md:text-sm font-bold">
 {badge}
 </span>
 ))}
 
 {tour.elementosUnicos?.gamificacion && (
-<span class="bg-purple-500 text-white px-4 py-2 rounded-full text-sm font-bold">
+<span class="bg-purple-600 text-white px-3 py-1 rounded-md text-xs md:text-sm font-bold">
 🎮 TOUR GAMIFICADO
 </span>
 )}
 </div>
+)}
 
 <!-- H1 -->
-<h1 class="text-3xl sm:text-4xl md:text-6xl lg:text-7xl
-           font-extrabold leading-[1.15] tracking-tight
-           mb-4 md:mb-6">
+<h1 class="text-[1.875rem] sm:text-4xl md:text-5xl lg:text-6xl
+           font-bold leading-[1.1] tracking-tight
+           mb-3 md:mb-4">
 {tour.seoH1 || tour.titulo}
 </h1>
 
 <!-- Claim (NO heading) -->
-<p class="text-base sm:text-lg md:text-xl lg:text-2xl
-          mb-5 md:mb-8
-          text-white/85
-          max-w-xl mx-auto leading-relaxed">
+<p class="text-base md:text-xl
+          mb-4 md:mb-6
+          text-white/90
+          max-w-xl leading-relaxed">
 {heroClaim}
 </p>
 
 <!-- Chips -->
-<div class="flex flex-wrap justify-center items-center gap-x-4 gap-y-2 text-xs md:text-base text-white/80 mb-6">
+<div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm md:text-base text-white/90 mb-5 md:mb-8">
 {heroConfig?.mostrar_duracion !== false && durationLabel && (
-<span class="inline-flex items-center gap-1.5"><Icon name="clock" /> {durationLabel}</span>
+<span class="bt-meta"><Icon name="clock" /> {durationLabel}</span>
 )}
 {/*
 {heroConfig?.mostrar_max_personas !== false && tour.maxPersonas && (
@@ -803,47 +866,35 @@ decoding="async"
 )}
 */}
 
-{langLabel && <span class="inline-flex items-center gap-1.5"><Icon name="globe" /> {langLabel}</span>}
-{cityLabel && <span class="inline-flex items-center gap-1.5"><Icon name="map-pin" /> {cityLabel}</span>}
+{langLabel && <span class="bt-meta"><Icon name="globe" /> {langLabel}</span>}
+{cityLabel && <span class="bt-meta"><Icon name="map-pin" /> {cityLabel}</span>}
 {reviewCount > 0 && (
-<span class="inline-flex items-center gap-1.5"><Icon name="star" class="text-yellow-400" /> {rating.toFixed(1)} ({reviewCount})</span>
+<span class="bt-meta font-semibold text-white"><Icon name="star" class="text-yellow-400" /> {rating.toFixed(1)} <span class="font-normal text-white/80">({reviewCount})</span></span>
 )}
 </div>
 
-<!-- CTA Card -->
-<div class="bg-white/8 backdrop-blur-lg
-            rounded-2xl
-            p-4 md:p-8
-            max-w-lg mx-auto
-            border border-white/15
-            shadow-2xl">
-<div class="flex flex-col md:flex-row items-center justify-between gap-6">
-<div class="text-center md:text-left">
-<div class="text-3xl font-bold text-yellow-400 mb-1">
+<!-- Precio + CTA (una fila; sin card) -->
+<div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+<div class="min-w-0 max-w-full">
+<div class="text-xl md:text-2xl font-bold leading-tight text-yellow-400">
 {heroPriceTitle}
 </div>
-<div class="text-white/80 text-sm">
+<div class="text-white/85 text-sm">
 {heroPriceNote}
 </div>
 {heroCtaMicro && (
-<p class="mt-3 text-sm text-white/80">{heroCtaMicro}</p>
+<p class="mt-1 text-sm text-white/85">{heroCtaMicro}</p>
 )}
 </div>
 
-<div class="flex flex-col gap-3 w-full md:w-auto">
+<div class="flex flex-col sm:flex-row flex-1 sm:flex-none gap-3 min-w-[10rem]">
 <button
 type="button"
 class={`openBookingBtn ${heroCtaMode === "private-request" ? "openPrivateRequestBtn" : ""}
-bg-yellow-400 hover:bg-yellow-300
-text-gray-900 font-extrabold
+bt-btn bt-btn-primary
+min-h-[52px] px-6 md:px-9
 text-base md:text-lg
-px-6 py-3.5 md:px-8 md:py-4
-rounded-xl
-transition-all duration-300
-hover:scale-[1.02]
-shadow-xl
-inline-flex items-center justify-center gap-2
-w-full md:w-auto`}
+shadow-lg`}
 aria-expanded="false"
 >
 <span>{heroCtaText}</span>
@@ -854,7 +905,7 @@ aria-expanded="false"
 href={mapsUrl}
 target="_blank"
 rel="noopener"
-class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semibold px-8 py-3 rounded-xl transition duration-300 inline-flex items-center justify-center gap-2"
+class="bt-btn min-h-[52px] border border-white/40 text-white hover:bg-white/10"
 >
 <span class="inline-flex items-center gap-1.5"><Icon name="map-pin" size={16} /> {ui.verEnMapa}</span>
 </a>
@@ -871,36 +922,30 @@ class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semi
 */}
 </div>
 </div>
-</div>
-
-
 </section>
 
 <!-- 3) DESCRIPCIÓN / OVERVIEW -->
 <section
   id="tour-description"
-  class="py-10 md:py-20 bg-white"
+  class="py-10 md:py-16 bg-white"
 >
   <div class="container mx-auto px-4">
 
-    <!-- Título + subtítulo (editorial, centrado) -->
-    <div class="max-w-3xl mx-auto text-center mb-8 md:mb-14">
-      <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
+    <!-- B10 Fase 2A — columna de lectura (~68 caracteres), sin card -->
+    <div class="max-w-[42rem] mx-auto">
+    <div class="mb-6 md:mb-8">
+      <h2 class="bt-h2">
         {ui.overview}
       </h2>
-      <p class="mt-4 text-base md:text-lg text-gray-600">
+      <p class="mt-3 bt-lead">
         {heroSubtitle}
       </p>
     </div>
 
-    <!-- Card de contenido (premium, lectura cómoda) -->
-    <div class="max-w-3xl mx-auto">
-      <div
-        class="bg-gray-50 rounded-2xl p-6 md:p-10 shadow-md"
-      >
+    <div>
         <div
           id="description-content"
-          class="description-clamp prose prose-lg md:prose-xl max-w-none text-gray-700
+          class="description-clamp tour-prose prose prose-lg md:prose-xl max-w-none text-[1.0625rem] leading-relaxed text-gray-700
                  prose-p:leading-relaxed
                  prose-p:my-5
                  prose-strong:text-gray-900
@@ -919,7 +964,7 @@ class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semi
           id="description-toggle-btn"
           aria-expanded="false"
           aria-controls="description-content"
-          class="hidden mt-4 text-sm font-bold text-yellow-600 hover:text-yellow-700 underline underline-offset-2"
+          class="bt-link hidden mt-4 text-base"
           data-label-more={dt.readMore}
           data-label-less={dt.readLess}
         >
@@ -964,81 +1009,78 @@ class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semi
 
 <!-- Separador suave hacia Itinerario -->
 
-<!-- 4) ITINERARIO -->
-<section id="itinerario" class="py-12 md:py-20 bg-gray-50">
+<!-- 4) ITINERARIO
+     B10 Fase 2B — recorrido en línea de tiempo (número en un raíl +
+     título primero) en lugar de cards con sombra. Mismo contenido,
+     orden y progressive disclosure (4 paradas + "Ver itinerario"). -->
+<section id="itinerario" class="bt-section bt-tint">
   <div class="container mx-auto px-4">
+    <div class="max-w-4xl mx-auto">
 
-    <!-- Título de sección (mejor jerarquía + centrado) -->
-    <div class="class=max-w-3xl mx-auto text-center mb-8">
-      <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
+    <div class="mb-8 md:mb-12">
+      <h2 class="bt-h2">
         {ui.itinerario}
       </h2>
-      <p class="mt-3 text-base md:text-lg text-gray-600">
-  {ui.itinerarioIntro}
-</p>
-
+      <p class="mt-3 bt-lead">
+        {ui.itinerarioIntro}
+      </p>
     </div>
 
     <!-- Lista de paradas -->
-    <div class="max-w-4xl mx-auto space-y-8 md:space-y-12" id="itinerary-list">
+    <div class="itin-list" id="itinerary-list">
       {tour.itinerario?.map((punto: any, index: number) => (
-        <article class:list={["bg-white rounded-3xl shadow-card overflow-hidden", index >= 4 && "itinerary-extra hidden"]}>
-          <div class="grid grid-cols-1 md:grid-cols-2">
+        <article class:list={["itin-stop relative pl-12 md:pl-16 pb-10 md:pb-14", index >= 4 && "itinerary-extra hidden"]}>
+          <span class="itin-num absolute left-0 top-0 flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full bg-neutral-900 text-sm font-bold text-yellow-400" aria-hidden="true">
+            {index + 1}
+          </span>
 
-            <!-- Imagen -->
-            <div class="relative">
-              {punto.imagen ? (
-                <img
-                  src={punto.imagen}
-                  srcset={punto.imagenSrcSet || undefined}
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                  width={punto.imagenWidth || undefined}
-                  height={punto.imagenHeight || undefined}
-                  alt={punto.titulo}
-                  class="w-full h-64 md:h-full object-cover"
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <div class="w-full h-64 md:h-full bg-gray-200"></div>
-              )}
-
-              <!-- Número de parada (SIN #, estilo premium) -->
-              <div class="absolute top-4 left-4 w-9 h-9 rounded-full bg-black/70 text-white flex items-center justify-center text-sm font-semibold">
-                {index + 1}
-              </div>
-            </div>
-
-            <!-- Contenido -->
-            <div class="p-6 md:p-10 flex flex-col justify-center">
-              <h3 class="text-2xl font-bold text-gray-900 mb-2">
+          <div class="md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[auto_1fr] md:gap-x-8">
+            <!-- Título + duración -->
+            <div class="md:col-start-2 md:row-start-1">
+              <h3 class="text-xl md:text-2xl font-bold leading-snug text-gray-900 pt-1 md:pt-0">
                 {punto.titulo}
               </h3>
-
               {punto.duracion && (
-                <div class="text-sm text-gray-500 mb-4 flex items-center gap-1.5">
+                <div class="mt-1 text-sm text-gray-600 flex items-center gap-1.5">
                   <Icon name="clock" /> <span>{punto.duracion}</span>
                 </div>
               )}
-
-              <p class="text-gray-700 leading-relaxed text-base md:text-lg">
-                {punto.descripcion}
-              </p>
             </div>
 
+            <!-- Imagen -->
+            <div class="mt-3 md:mt-0 md:col-start-1 md:row-start-1 md:row-span-2 overflow-hidden rounded-xl bg-gray-200 aspect-[16/9] md:aspect-[4/3]">
+              {punto.imagen && (
+                <img
+                  src={punto.imagen}
+                  srcset={punto.imagenSrcSet || undefined}
+                  sizes="(min-width: 768px) 340px, calc(100vw - 5rem)"
+                  width={punto.imagenWidth || undefined}
+                  height={punto.imagenHeight || undefined}
+                  alt={punto.titulo}
+                  class="w-full h-full object-cover"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+            </div>
+
+            <!-- Descripción -->
+            <p class="mt-3 md:col-start-2 md:row-start-2 text-gray-700 leading-relaxed text-base md:text-[1.0625rem]">
+              {punto.descripcion}
+            </p>
           </div>
         </article>
       ))}
     </div>
 
     {tour.itinerario && tour.itinerario.length > 4 && (
-      <div class="max-w-4xl mx-auto mt-8 text-center">
+      <div class="mt-2 pl-12 md:pl-16">
         <button
           type="button"
           id="itinerary-toggle-btn"
           aria-expanded="false"
           aria-controls="itinerary-list"
-          class="inline-flex items-center gap-2 px-6 py-3 rounded-xl border-2 border-gray-300 bg-white text-gray-700 font-semibold hover:border-yellow-400 hover:bg-yellow-50 transition-colors"
+          class="bt-btn bt-btn-tertiary"
           data-label-more={dt.itinerarySeeAll(tour.itinerario.length)}
           data-label-less={dt.itinerarySeeLess}
         >
@@ -1047,6 +1089,7 @@ class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semi
       </div>
     )}
 
+    </div>
   </div>
 </section>
 
@@ -1068,23 +1111,33 @@ class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semi
 })();
 </script>
 
-<!-- 5) MAPA / PUNTO DE ENCUENTRO -->
-<section id="mapa" class="py-14 md:py-20 bg-gradient-to-b from-gray-900 to-gray-800 text-white">
+<!-- 5) MAPA / PUNTO DE ENCUENTRO
+     B10 Fase 2A — fila escaneable sobre blanco (antes banda oscura de
+     ~440 px con card de cristal); Maps como acción terciaria: el
+     amarillo queda para reservar. -->
+<section id="mapa" class="py-12 md:py-16 bg-white border-t border-gray-100">
   <div class="container mx-auto px-4">
     <div class="max-w-4xl mx-auto">
 
       <!-- Título -->
-      <h2 class="text-3xl md:text-4xl font-extrabold mb-8 tracking-tight">
+      <h2 class="bt-h2 mb-6">
         {ui.puntoEncuentro}
       </h2>
 
-      <!-- Card -->
-      <div class="rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 p-6 md:p-8 shadow-soft">
+      <div class="flex flex-col md:flex-row md:items-center gap-4 md:gap-8 border-y border-gray-200 py-5">
 
         <!-- Dirección -->
-        <p class="text-lg font-medium mb-5 text-white">
-          {tour.puntoEncuentro || "—"}
-        </p>
+        <div class="flex items-start gap-3 flex-1 min-w-0">
+          <span class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-yellow-400" aria-hidden="true">
+            <Icon name="map-pin" size={18} />
+          </span>
+          <p class="text-lg font-semibold leading-snug text-neutral-900 pt-1.5">
+            {tour.puntoEncuentro || "—"}
+          </p>
+        </div>
+        {meetingHint && (
+          <p class="flex-1 min-w-0 text-base text-neutral-700 md:pt-1.5">{meetingHint}</p>
+        )}
 
         <!-- CTA Maps -->
         {mapsUrl && (
@@ -1092,35 +1145,35 @@ class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semi
             href={mapsUrl}
             target="_blank"
             rel="noopener"
-            class="inline-flex items-center gap-2 bg-brand-yellow text-brand-black font-bold px-6 py-3 rounded-xl hover:bg-brand-yellow-dark transition"
+            class="bt-btn bt-btn-tertiary shrink-0 self-start md:self-auto"
           >
             <Icon name="map-pin" size={16} /> {ui.verEnMapa}
           </a>
         )}
-
-        <!-- Tip -->
-        <div class="mt-6 text-sm text-white/70">
-          {lang === "en"
-            ? "Tip: Please arrive at least 10 minutes before the tour starts."
-            : "Tip: llega al menos 10 minutos antes para empezar sin prisas."}
-        </div>
-
       </div>
+
+      <!-- Tip -->
+      <div class="mt-4 text-sm text-neutral-600">
+        {lang === "en"
+          ? "Tip: Please arrive at least 10 minutes before the tour starts."
+          : "Tip: llega al menos 10 minutos antes para empezar sin prisas."}
+      </div>
+
     </div>
   </div>
 </section>
 
 <!-- 6) RESEÑAS -->
-<section id="reviews" class="py-14 md:py-20 bg-gray-50">
+<section id="reviews" class="bt-section bt-tint">
   <div class="container mx-auto px-4">
     <div class="max-w-6xl mx-auto">
 
       <!-- Título + subtítulo (jerarquía clara) -->
-      <div class="mb-10">
-        <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
+      <div class="mb-8">
+        <h2 class="bt-h2">
           {ui.reviews}
         </h2>
-        <p class="mt-2 text-base md:text-lg text-gray-600">
+        <p class="mt-2 bt-lead">
           Opiniones reales y verificadas de viajeros.
         </p>
       </div>
@@ -1145,6 +1198,7 @@ class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semi
   lang={lang}
   tourType={tour.tipo_tour === 'privado' ? 'privado' : tour.tipo_tour === 'especial' ? 'especial' : 'free'}
   ciudad={tour.ciudad || 'bruselas'}
+  slug={tour.slug}
 />
 
 <!-- 7) GUÍAS DEL TOUR -->
@@ -1152,19 +1206,44 @@ class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semi
 
 <!-- 7b) OTROS TOURS (internal linking — B06D) -->
 {relatedTours.length > 0 && (
-<section id="related-tours" class="py-14 md:py-20 bg-white border-t border-gray-100">
+<section id="related-tours" class="py-12 md:py-16 bt-tint border-t border-gray-100">
   <div class="container mx-auto px-4">
     <div class="max-w-6xl mx-auto">
-      <h2 class="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight mb-8">
+      <h2 class="text-2xl md:text-3xl font-bold text-gray-900 tracking-tight mb-6 md:mb-8">
         {RELATED_SECTION_TITLE[lang]}
       </h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+      <!-- B10 Fase 2B — secundarios: foto + título + duración/precio, sin
+           botón (no compiten con el CTA de reserva). Móvil: filas con
+           miniatura; desde md: tarjetas en 3 columnas. -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6">
         {relatedTours.map((related) => (
           <a
             href={related.href}
-            class="block bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl p-5 font-semibold text-gray-900 transition-colors"
+            class="bt-focus group flex md:flex-col gap-4 md:gap-0 items-center md:items-stretch rounded-2xl bg-white ring-1 ring-black/5 p-2.5 md:p-0 overflow-hidden hover:ring-black/20 transition-shadow"
           >
-            {related.label}
+            <span class="block shrink-0 w-24 h-20 md:w-full md:h-auto md:aspect-[16/10] overflow-hidden rounded-xl md:rounded-none bg-gray-200">
+              {related.hero && (
+                <img
+                  src={related.hero.url}
+                  srcset={related.hero.srcset || undefined}
+                  sizes="(min-width: 768px) 33vw, 96px"
+                  width={related.hero.width}
+                  height={related.hero.height}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              )}
+            </span>
+            <span class="block min-w-0 md:p-4">
+              <span class="block font-semibold leading-snug text-gray-900">{related.label}</span>
+              {(related.duration || related.price) && (
+                <span class="mt-1 block text-sm text-gray-600">
+                  {[related.duration, related.price].filter(Boolean).join(" · ")}
+                </span>
+              )}
+            </span>
           </a>
         ))}
       </div>
@@ -1184,27 +1263,19 @@ class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semi
   inert
 >
   <div
-  class="bg-white/95 backdrop-blur-md
-         border border-gray-200
-         shadow-xl
-         rounded-2xl
-         flex items-center justify-center md:justify-end
-         px-3 py-2"
+  class:list={["bg-white border border-gray-200 shadow-float rounded-2xl flex items-center justify-center md:justify-end px-3 py-2", tour.elementosUnicos?.aiAssistant && "bt-has-ai"]}
 >
     <button
       type="button"
       class={`openBookingBtn ${heroCtaMode === "private-request" ? "openPrivateRequestBtn" : ""}
-  bg-yellow-400 hover:bg-yellow-300
-  text-gray-900 font-extrabold
+  bt-btn bt-btn-primary
   text-sm md:text-base
-  px-5 py-3 md:px-8 md:py-4
-  rounded-xl
-  w-full md:w-auto md:min-w-[300px]
-  inline-flex items-center justify-center gap-2
-  transition-all duration-300`}
+  min-h-[48px] px-5 md:px-8 md:min-h-[52px]
+  w-full md:w-auto md:min-w-[300px]`}
       aria-expanded="false"
     >
-      {ui.verDisponibilidad}
+      {/* B11-PRIVATE-TOURS: en privados (solicitud de presupuesto) el CTA fijo dice «Solicitar…», nunca «Ver disponibilidad». */}
+      {heroCtaMode === "private-request" ? ui.reservar : ui.verDisponibilidad}
     </button>
   </div>
 </div>
@@ -1220,7 +1291,7 @@ class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semi
   id="bookingPanel"
   role="dialog"
   aria-modal="true"
-  aria-label={`${bookingMode === "request" ? ui.reservar : ui.verDisponibilidad} · ${tour.titulo}`}
+  aria-label={`${bookingMode === "request" ? ui.reservar : ui.verDisponibilidad} · ${bookingName(lang, tour.slug, tour.titulo)}`}
   tabindex="-1"
   inert
   class="booking-panel fixed left-0 right-0 bottom-0 z-[80]
@@ -1254,7 +1325,7 @@ class="bg-white/10 hover:bg-white/20 border border-white/30 text-white font-semi
 {tour.elementosUnicos?.aiAssistant && (
 <AIAssistant
   tourId={tour.slug}
-  tourName={tour.titulo}
+  tourName={bookingName(lang, tour.slug, tour.titulo)}
   lang={lang}
   ciudad={tour.ciudad}
   tipo={tipoTour}
@@ -1430,6 +1501,12 @@ body.no-scroll {
 .panel-grabber {
   cursor: grab;
 }
+/* B10 Fase 2B — hueco para el botón del asistente en móvil */
+@media (max-width: 767px) {
+  #bookingWidget .bt-has-ai {
+    padding-left: 3.75rem;
+  }
+}
 #bookingWidget {
   will-change: transform;
   bottom: calc(0.75rem + var(--bt-cookie-offset, 0px));
@@ -1454,7 +1531,7 @@ body.no-scroll {
   position: absolute;
   left: 0; right: 0; bottom: 0;
   height: 3rem;
-  background: linear-gradient(to bottom, rgba(249,250,251,0), #f9fafb);
+  background: linear-gradient(to bottom, rgba(255,255,255,0), #fff);
   pointer-events: none;
 }
 .description-clamp.expanded {
@@ -1462,6 +1539,49 @@ body.no-scroll {
 }
 .description-clamp.expanded::after {
   display: none;
+}
+
+/* B10 Fase 2B — raíl del itinerario: línea entre números de parada */
+.itin-stop::before {
+  content: "";
+  position: absolute;
+  left: calc(1.125rem - 1px);
+  top: 2.75rem;
+  bottom: 0.5rem;
+  width: 2px;
+  background: #d1d5db;
+}
+@media (min-width: 768px) {
+  .itin-stop::before {
+    left: calc(1.25rem - 1px);
+    top: 3rem;
+  }
+}
+
+/* B10 Fase 2A — tipografía de la descripción (set:html desde Strapi).
+   Las clases prose-* no tienen efecto: el plugin typography no está
+   instalado, así que párrafos y h3 se pintaban sin separación. */
+.tour-prose :global(p) {
+  margin: 0 0 1rem;
+}
+.tour-prose :global(h3) {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #111827;
+}
+.tour-prose :global(strong) {
+  font-weight: 600;
+  color: #111827;
+}
+.tour-prose :global(ul),
+.tour-prose :global(ol) {
+  margin: 0 0 1rem 1.25rem;
+  list-style: disc;
+}
+.tour-prose :global(li) {
+  margin-bottom: 0.375rem;
 }
 </style>
   
@@ -1517,11 +1637,25 @@ if (typeof window !== "undefined") {
       aiButton?.classList.add("opacity-0", "pointer-events-none");
     };
 
+    // B10 Fase 2A — estado de cada zona: la primera notificación del
+    // observer del footer ("no visible") mostraba la barra al cargar,
+    // encima del CTA del hero (dos CTA amarillos a la vez).
+    const heroRect = hero.getBoundingClientRect();
+    let heroVisible =
+      Math.max(0, Math.min(heroRect.bottom, innerHeight) - Math.max(heroRect.top, 0)) >= heroRect.height * 0.6;
+    let descriptionVisible = false;
+    let footerVisible = false;
+
     // 1️⃣ Oculto mientras hero está visible
     const heroObserver = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        heroVisible = entry.isIntersecting;
+        if (heroVisible) {
           hideSticky();
+        } else if (!footerVisible) {
+          // también tras un salto (ancla, restauración de scroll, Fin)
+          // que no llega a "ver" la descripción
+          showSticky();
         }
       },
       { threshold: 0.6 }
@@ -1531,7 +1665,8 @@ if (typeof window !== "undefined") {
     // 2️⃣ Mostrar cuando entra descripción
     const descriptionObserver = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        descriptionVisible = entry.isIntersecting;
+        if (descriptionVisible && !heroVisible) {
           showSticky();
         }
       },
@@ -1542,9 +1677,10 @@ if (typeof window !== "undefined") {
     // 3️⃣ Ocultar al llegar al footer / mostrar al salir
     const footerObserver = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        footerVisible = entry.isIntersecting;
+        if (footerVisible) {
           hideSticky();
-        } else {
+        } else if (!heroVisible) {
           // Al salir del footer hacia arriba, mostrar el sticky
           showSticky();
         }

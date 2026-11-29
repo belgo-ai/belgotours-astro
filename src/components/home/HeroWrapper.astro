@@ -44,40 +44,45 @@ const {
 ========================= */
 const textsByLang = {
   es: {
-    heroTitle: "Free Tours en Bruselas y Bélgica",
-    heroSubtitle: "Descubre Bruselas, Brujas y otras ciudades de Bélgica con guías locales expertos",
+    // B11: hub de marca y oferta; sólo ciudades activas (Bruselas y Brujas)
+    heroTitle: "Tours a pie en Bruselas y Brujas",
+    heroSubtitle: "Free tours y tours privados con guías locales de BelgoTours",
     searchTitle: "Elige tu tour",
     searchSubtitle: "Reserva gratuita · Confirmación inmediata",
     searchCta: "Ver disponibilidad",
   },
 
   en: {
-    heroTitle: "Free Tours in Brussels and Belgium",
-    heroSubtitle: "Discover Brussels, Bruges and other Belgian cities with expert local guides",
+    // B11-EN-FREE-TOUR: hub de marca; sólo la ciudad activa en inglés (Bruselas)
+    heroTitle: "Walking Tours in Brussels",
+    heroSubtitle: "Free and private walking tours with BelgoTours' local guides",
     searchTitle: "Choose your tour",
     searchSubtitle: "Free booking · Instant confirmation",
     searchCta: "Check availability",
   },
 
   it: {
-    heroTitle: "Free Tour a Bruxelles e in Belgio",
-    heroSubtitle: "Scopri Bruxelles, Bruges e altre città del Belgio con guide locali esperte",
+    // B11-IT-FREE-TOUR: hub di marca; solo la città con prodotti in italiano (Bruxelles)
+    heroTitle: "Tour a piedi a Bruxelles",
+    heroSubtitle: "Free tour e tour privati in italiano con le guide locali di BelgoTours",
     searchTitle: "Scegli il tuo tour",
     searchSubtitle: "Prenotazione gratuita · Conferma immediata",
     searchCta: "Verifica disponibilità",
   },
 
   fr: {
-    heroTitle: "Free Tours à Bruxelles et en Belgique",
-    heroSubtitle: "Découvrez Bruxelles, Bruges et d'autres villes de Belgique avec des guides locaux experts",
+    // B11-BRAND-ENTITY-DEFENSE: pas de free tour en français ; la visite privée est sur demande.
+    heroTitle: "Visites guidées à pied à Bruxelles",
+    heroSubtitle: "Visite privée en français avec un guide local de BelgoTours · free tours en espagnol, anglais et italien",
     searchTitle: "Choisissez votre visite",
-    searchSubtitle: "Réservation gratuite · Confirmation immédiate",
-    searchCta: "Voir les disponibilités",
+    searchSubtitle: "Visite privée : demande gratuite, réponse avec devis",
+    searchCta: "Voir la visite",
   },
 
   pt: {
-    heroTitle: "Free Tours em Bruxelas e na Bélgica",
-    heroSubtitle: "Descubra Bruxelas, Bruges e outras cidades da Bélgica com guias locais especialistas",
+    // B11-BRAND-ENTITY-DEFENSE: hub de aquisição; os tours são em espanhol, inglês e italiano.
+    heroTitle: "Free tours a pé em Bruxelas",
+    heroSubtitle: "Tours guiados em espanhol, inglês e italiano com guias locais da BelgoTours",
     searchTitle: "Escolha seu tour",
     searchSubtitle: "Reserva gratuita · Confirmação imediata",
     searchCta: "Ver disponibilidade",
@@ -86,26 +91,36 @@ const textsByLang = {
 const t = textsByLang[lang] || textsByLang.es;
 ---
 
-<section class="relative overflow-visible text-white pt-8 pb-12 lg:pt-16 lg:pb-40">
+<!-- B10 Fase 2A — hero: móvil con la foto en la franja superior (antes
+     cubría ~1230 px y el recorte la hacía irreconocible; velo 50 % +
+     oscurecido inferior para leer el texto); escritorio en dos columnas (título +
+     buscador | foto) sin blobs decorativos: el buscador entra en el
+     primer pantallazo en lugar de empezar a ~615 px. -->
+<section class="bt-home-hero relative overflow-visible bg-neutral-950 text-white pt-4 pb-10 lg:pt-8 lg:pb-14">
   <!-- Imagen de fondo móvil -->
-  <div class="absolute inset-0 lg:hidden">
-    <img src="/images/hero/bruselas-hero.webp" alt="Bruselas" 
-         class="w-full h-full object-cover object-center"
-         loading="eager" fetchpriority="high" />
-    <div class="absolute inset-0 bg-neutral-950/75"></div>
+  <div class="absolute inset-x-0 top-0 h-[30rem] lg:hidden">
+    <!-- B10 Fase 3 — sólo móvil/tablet: el contenedor está oculto desde
+         1024 px, pero el <img> se descargaba igual (99 KB, prioridad alta).
+         La fuente vacía para ≥1024 evita esa descarga. -->
+    <picture class="contents">
+      <source media="(min-width: 1024px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+      <img src="/images/hero/bruselas-hero.webp" alt=""
+           width="1920" height="1080"
+           class="w-full h-full object-cover object-[50%_35%]"
+           loading="eager" fetchpriority="high" />
+    </picture>
+    <div class="absolute inset-0 bg-neutral-950/50"></div>
+    <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-neutral-950 to-transparent"></div>
   </div>
-  <!-- Fondo negro desktop -->
-  <div class="absolute inset-0 hidden lg:block bg-neutral-950">
-    <div class="absolute -top-40 -left-40 w-96 h-96 bg-yellow-400/20 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute bottom-0 right-0 w-96 h-96 bg-red-500/20 rounded-full blur-3xl pointer-events-none"></div>
-  </div>
-
 
   <div class="container relative mx-auto px-4 max-w-7xl">
 
-    <!-- HERO -->
-    <div class="grid lg:grid-cols-12 gap-10 items-start">
-      <div class="order-1 lg:col-span-7">
+    <!-- B10 Fase 2B.1 — escritorio: título y subtítulo a todo el ancho (una
+         línea cada uno); debajo buscador (8/12) y foto (4/12) con alturas
+         parecidas, para que la primera composición termine dentro del
+         viewport. Móvil (<1024): mismo orden y mismo espaciado (20 px). -->
+    <div class="grid lg:grid-cols-12 gap-y-3.5 lg:gap-x-10 lg:gap-y-6 items-start">
+      <div class="lg:col-span-12">
         <HeroLeft
           heroTitle={t.heroTitle}
           heroSubtitle={t.heroSubtitle}
@@ -115,62 +130,32 @@ const t = textsByLang[lang] || textsByLang.es;
         />
       </div>
 
-      <div class="order-2 hidden lg:block lg:col-span-5">
+      <!-- SEARCHBOX -->
+      <div class="lg:col-span-8">
+        <SearchBox
+          lang={lang}
+          title={t.searchTitle}
+          subtitle={t.searchSubtitle}
+          ctaLabel={t.searchCta}
+          tours={tours}
+        />
+      </div>
+
+      <div class="hidden lg:block lg:col-span-4">
         <HeroRight imageUrl={heroImageUrl} lang={lang} />
       </div>
     </div>
 
-        <!-- SEARCHBOX -->
-    <div class="order-2 mt-6 lg:mt-10">
-      <SearchBox
-        lang={lang}
-        title={t.searchTitle}
-        subtitle={t.searchSubtitle}
-        ctaLabel={t.searchCta}
-        tours={tours}
-      />
-    </div>
-
     <!-- SEO CONTEXT BLOCK (por idioma) -->
-    {lang === "es" && (
-      <p class="sr-only">
-        BelgoTours ofrece free tours en Bruselas y visitas guiadas en Bélgica con guías locales en español, inglés, italiano y francés.
-        Descubre el centro histórico de Bruselas, la Grand Place, el Manneken Pis y el barrio del Sablon con nuestros free walking tours.
-        También organizamos free tours en Brujas y tours privados en Bélgica para viajeros que buscan experiencias auténticas.
-      </p>
-    )}
+    {/* B11: el bloque ES oculto (sr-only) se retiró: era texto sólo para buscadores.
+        La relación entidad → tours → P0 va ahora en texto visible (ToursDestacados). */}
 
-    {lang === "en" && (
-      <p class="sr-only">
-        BelgoTours offers free walking tours in Brussels and guided tours in Belgium with local guides in English, Spanish, Italian and French.
-        Explore Brussels historic center, the Grand Place, Manneken Pis and the Sablon district with our walking tours.
-        We also run tours in Bruges and private tours in Belgium for travelers looking for authentic experiences.
-      </p>
-    )}
+    {/* B11-EN-FREE-TOUR: bloque EN oculto (sr-only) retirado: texto sólo para buscadores. */}
 
-    {lang === "it" && (
-      <p class="sr-only">
-        BelgoTours offre free tour a Bruxelles e visite guidate in Belgio con guide locali in italiano, spagnolo, inglese e francese.
-        Scopri il centro storico di Bruxelles, la Grand Place, il Manneken Pis e il quartiere del Sablon con i nostri walking tour.
-        Organizziamo anche tour a Bruges e tour privati in Belgio per chi cerca esperienze autentiche.
-      </p>
-    )}
+    {/* B11-IT-FREE-TOUR: blocco IT nascosto (sr-only) rimosso: testo solo per i motori di ricerca. */}
 
-        {lang === "fr" && (
-      <p class="sr-only">
-        BelgoTours propose des free tours à Bruxelles et des visites guidées en Belgique avec des guides locaux en français, anglais, espagnol et italien.
-        Découvrez le centre historique de Bruxelles, la Grand-Place, le Manneken Pis et le quartier du Sablon avec nos visites à pied.
-        Nous organisons aussi des visites à Bruges et des visites privées en Belgique pour des voyageurs en quête d’expériences authentiques.
-      </p>
-    )}
-
-    {lang === "pt" && (
-      <p class="sr-only">
-        A BelgoTours oferece free tours em Bruxelas e visitas guiadas na Bélgica com guias locais. Há tours disponíveis em espanhol, inglês, italiano e francês.
-        Explore o centro histórico de Bruxelas, a Grand Place, o Manneken Pis e a zona de Sablon com as nossas walking tours.
-        Também organizamos tours em Bruges e tours privados na Bélgica para viajantes que procuram experiências autênticas.
-      </p>
-    )}
+    {/* B11-BRAND-ENTITY-DEFENSE: bloques FR y PT ocultos (sr-only) retirados: texto sólo para
+        buscadores y, en FR, con una promesa falsa (free tours en francés). */}
     <!-- TRUST BAR (desactivado por ahora) -->
     {/*
     <div class="order-3 mt-6 lg:mt-8">
@@ -182,3 +167,24 @@ const t = textsByLang[lang] || textsByLang.es;
     */}
   </div>
 </section>
+
+<style>
+  /* B10 2A.1 — escritorio: carbón azulado profundo en lugar de negro
+     plano, con una variación tonal mínima (más luz tras la foto, más
+     profundidad abajo). Móvil y tablet (<1024) conservan bg-neutral-950. */
+  @media (min-width: 1024px) {
+    .bt-home-hero {
+      background-color: #0c1017;
+      background-image:
+        radial-gradient(ellipse 55% 65% at 76% 32%, rgba(84, 104, 140, 0.12) 0%, rgba(84, 104, 140, 0) 70%),
+        linear-gradient(180deg, #0f131b 0%, #0b0e14 100%);
+    }
+  }
+  /* B10 2B.1 — pantallas altas: más aire; el ajuste base cabe en 720 px */
+  @media (min-width: 1024px) and (min-height: 900px) {
+    .bt-home-hero {
+      padding-top: 3.5rem;
+      padding-bottom: 4.5rem;
+    }
+  }
+</style>

@@ -102,10 +102,10 @@ const t = TEXTS[lang] ?? TEXTS.es;
 const formId = `tour-review-form-${tourSlug}`;
 ---
 
-<div class="card max-w-2xl mx-auto mt-10" id={formId}>
+<div class="max-w-2xl mt-12 bt-card" id={formId}>
   <div class="p-6 md:p-8">
     <p class="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-1">{t.eyebrow}</p>
-    <h3 class="text-xl md:text-2xl font-extrabold text-neutral-900 mb-6">{t.title}</h3>
+    <h3 class="text-xl md:text-2xl font-bold text-neutral-900 mb-6">{t.title}</h3>
 
     <form class="review-form space-y-5" novalidate>
       <input type="hidden" name="tour_slug" value={tourSlug} />
@@ -134,24 +134,24 @@ const formId = `tour-review-form-${tourSlug}`;
 
       <div>
         <label class="label" for={`${formId}-name`}>{t.name}</label>
-        <input class="input" type="text" id={`${formId}-name`} name="cliente_nombre" required maxlength="120" />
+        <input class="input bg-white" type="text" id={`${formId}-name`} name="cliente_nombre" required maxlength="120" />
       </div>
 
       <div>
         <label class="label" for={`${formId}-email`}>{t.email}</label>
-        <input class="input" type="email" id={`${formId}-email`} name="cliente_email" required maxlength="180" />
+        <input class="input bg-white" type="email" id={`${formId}-email`} name="cliente_email" required maxlength="180" />
         <p class="text-xs text-neutral-500 mt-1">{t.emailHint}</p>
       </div>
 
       <div>
         <label class="label" for={`${formId}-country`}>{t.country}</label>
-        <input class="input" type="text" id={`${formId}-country`} name="cliente_pais" maxlength="100" />
+        <input class="input bg-white" type="text" id={`${formId}-country`} name="cliente_pais" maxlength="100" />
       </div>
 
       <div>
         <label class="label" for={`${formId}-comment`}>{t.comment}</label>
         <textarea
-          class="input"
+          class="input bg-white"
           id={`${formId}-comment`}
           name="comentario_publico"
           required
@@ -166,7 +166,7 @@ const formId = `tour-review-form-${tourSlug}`;
         </div>
       </div>
 
-      <button type="submit" class="btn-primary w-full justify-center submit-btn" disabled>
+      <button type="submit" class="bt-btn bt-btn-secondary w-full submit-btn" disabled>
         {t.submit}
       </button>
 
@@ -202,7 +202,8 @@ const formId = `tour-review-form-${tourSlug}`;
     display: flex;
     flex-direction: row-reverse;
     justify-content: flex-end;
-    gap: 4px;
+    gap: 0;
+    margin-left: -7px;
   }
   .star-rating-stars input {
     position: absolute;
@@ -210,10 +211,16 @@ const formId = `tour-review-form-${tourSlug}`;
     width: 1px;
     height: 1px;
   }
+  /* B10 Fase 2B — 44×44 px de zona táctil por estrella */
   .star-rating-stars label {
     cursor: pointer;
-    color: var(--star-empty, #d1d5db);
+    color: var(--star-empty, #6b7280);
     transition: color 0.12s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
   }
   .star-rating-stars label:hover,
   .star-rating-stars label:hover ~ label {
@@ -223,9 +230,10 @@ const formId = `tour-review-form-${tourSlug}`;
     color: var(--brand-yellow, #facc15);
   }
   .star-rating-stars input:focus-visible + label {
-    outline: 2px solid var(--brand-yellow, #facc15);
-    outline-offset: 2px;
-    border-radius: 4px;
+    outline: 2px solid #0a0a0a;
+    outline-offset: -2px;
+    box-shadow: 0 0 0 3px #facc15;
+    border-radius: 8px;
   }
 </style>
 

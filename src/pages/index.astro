@@ -1,33 +1,103 @@
 ---
-// SSR redirect — sin pantalla intermedia, sin loader
-export const prerender = false;
+// B11 T-1 — Raíz `/`: selector de idioma neutro (antes: 302 por Accept-Language).
+// HTML estático (prerender), 200, autocanónico y `x-default` del clúster de Homes.
+// Sin redirección automática, sin GeoIP, sin cookies ni JS de navegación:
+// enlaces <a href> rastreables a cada Home. Sin analítica ni banner de cookies
+// (la página no usa cookies; la medición empieza en cada Home con consentimiento).
+// Ver reports/B11-SEO-GEO/T1-ROOT-INTERNATIONAL-SEO.md.
+import "@/styles/global.css";
+import { HOME_LANGS, HOME_LANG_LABELS, ROOT_URL, homeUrl } from "@/lib/homeLocales";
+import { SITE_NAME, SITE_ALTERNATE_NAME } from "@/lib/aboutLocales";
 
-const LANGS = ['es', 'en', 'it', 'fr', 'pt'];
-const FALLBACK = 'en';
+// B11-BRAND-ENTITY-DEFENSE — WebSite en la raíz del dominio: Google lo usa para el nombre del
+// sitio. Un solo nombre para todo el dominio. `publisher` apunta al mismo @id de Organization
+// que las Homes y el About (no se crea un nodo de entidad nuevo).
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://belgotours.com/#website",
+  name: SITE_NAME,
+  alternateName: SITE_ALTERNATE_NAME,
+  url: "https://belgotours.com/",
+  publisher: { "@id": "https://belgotours.com/#organization" },
+  inLanguage: ["es", "en", "it", "fr", "pt"],
+};
 
-// Leer Accept-Language del header del navegador (server-side)
-const acceptLang = Astro.request.headers.get('accept-language') || '';
+const title = "BelgoTours — Choose your language";
+const description =
+  "BelgoTours: guided walking tours in Brussels and Bruges. Choose your language: Español, English, Italiano, Français, Português.";
 
-// Parsear el header y encontrar el mejor idioma
-function detectLang(header: string): string {
-  if (!header) return FALLBACK;
-  // Formato: "es-ES,es;q=0.9,en;q=0.8"
-  const langs = header
-    .split(',')
-    .map(l => {
-      const [code, q] = l.trim().split(';q=');
-      return { code: code.split('-')[0].toLowerCase(), q: q ? parseFloat(q) : 1.0 };
-    })
-    .sort((a, b) => b.q - a.q);
-
-  for (const { code } of langs) {
-    if (LANGS.includes(code)) return code;
-  }
-  return FALLBACK;
-}
-
-const lang = detectLang(acceptLang);
-
-// Redirect 302 server-side — instantáneo, sin JS, sin loader
-return Astro.redirect(`/${lang}/`, 302);
+// Frase de elección en cada idioma (cada una con su atributo lang).
+const PROMPTS: Record<string, string> = {
+  es: "Elige tu idioma",
+  en: "Choose your language",
+  it: "Scegli la lingua",
+  fr: "Choisissez votre langue",
+  pt: "Escolha o idioma",
+};
 ---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={ROOT_URL} />
+    {HOME_LANGS.map((l) => <link rel="alternate" hreflang={l} href={homeUrl(l)} />)}
+    <link rel="alternate" hreflang="x-default" href={ROOT_URL} />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={ROOT_URL} />
+    <meta property="og:image" content="https://belgotours.com/images/ToursDestacados/free-tour-espanol-bruselas-belgotours.webp" />
+  </head>
+  <body class="min-h-screen bg-neutral-950 text-white antialiased">
+    <main class="min-h-screen flex items-center justify-center px-4 py-12">
+      <div class="w-full max-w-md text-center">
+        <img
+          src="/Logo-belgotours.webp"
+          alt="BelgoTours"
+          width="261"
+          height="200"
+          class="mx-auto h-24 w-auto"
+        />
+        <h1 class="mt-5 text-3xl font-bold tracking-tight">BelgoTours</h1>
+        <p class="mt-1 text-neutral-300">Brussels · Bruges</p>
+
+        <p class="mt-8 text-sm text-neutral-300 leading-relaxed">
+          {HOME_LANGS.map((l, i) => (
+            <>
+              {i > 0 && <span> · </span>}
+              <span lang={l}>{PROMPTS[l]}</span>
+            </>
+          ))}
+        </p>
+
+        <nav aria-label="Choose your language" class="mt-6">
+          <ul class="grid gap-3">
+            {HOME_LANGS.map((l) => (
+              <li>
+                <a
+                  href={`/${l}/`}
+                  hreflang={l}
+                  lang={l}
+                  class="block rounded-xl bg-white px-5 py-4 text-lg font-semibold text-neutral-900 transition hover:bg-yellow-400 focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow-400 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950"
+                >
+                  {HOME_LANG_LABELS[l]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </main>
+  </body>
+</html>

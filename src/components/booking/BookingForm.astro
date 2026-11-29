@@ -2,6 +2,7 @@
 import BookingSteps from "./BookingSteps.astro";
 import BookingCalendar from "./BookingCalendar.astro";
 import ParticipantCounter from "./ParticipantCounter.astro";
+import { bookingName } from "@/lib/bookingNames";
 
 
 
@@ -14,15 +15,41 @@ const { tour, lang } = Astro.props;
 const isFreeTour = tour?.pagoLibre === true || tour?.precio === 0;
 const isPrivateTour = tour?.tipo_tour === "privado";
 const isSpecialTour = tour?.tipo_tour === "especial"; // chocolate & cerveza
+// B11-BOOKING-CRO: el objeto del tour trae `precioBase` (no `precio`); antes el precio del especial no se veía.
+const fixedPrice = Number(tour?.precio ?? tour?.precioBase ?? 0) || null;
 
 
+// B11-BOOKING-CRO: el usuario ya está convirtiendo → «Reserva tu plaza» + nombre operativo corto
+// (el título SEO largo sigue en la landing). Los privados usan PrivateRequestForm («Solicita…»).
 const titleByLang: Record<string, string> = {
-  es: "Reserva tu experiencia",
-  en: "Book your experience",
-  it: "Prenota la tua esperienza",
-  fr: "Réservez votre expérience",
-  pt: "Reserve sua experiência",
+  es: "Reserva tu plaza",
+  en: "Book your place",
+  it: "Prenota il tuo posto",
+  fr: "Réservez votre place",
+  pt: "Reserve sua vaga",
 };
+const displayName = bookingName(lang, tour?.slug, tour?.titulo);
+// B11-BOOKING-CRO: etiquetas del resumen localizadas (antes «es» o inglés para todo lo demás)
+const LBL: Record<string, Record<string, string>> = {
+  date: { es: "Fecha", en: "Date", it: "Data", fr: "Date", pt: "Data" },
+  time: { es: "Hora", en: "Time", it: "Orario", fr: "Horaire", pt: "Horário" },
+  people: { es: "Personas", en: "People", it: "Persone", fr: "Personnes", pt: "Pessoas" },
+  participants: { es: "Participantes", en: "Participants", it: "Partecipanti", fr: "Participants", pt: "Participantes" },
+  language: { es: "Idioma", en: "Language", it: "Lingua", fr: "Langue", pt: "Idioma" },
+};
+LBL.meeting = { es: "Punto de encuentro", en: "Meeting point", it: "Punto d'incontro", fr: "Point de rencontre", pt: "Ponto de encontro" };
+const lbl = (k: string) => LBL[k][lang] ?? LBL[k].en;
+// Nombre del idioma del tour en el idioma de la página (la ficha de reserva directa es del idioma de su URL).
+const TOUR_LANG_NAMES: Record<string, Record<string, string>> = {
+  es: { es: "Español", en: "Inglés", it: "Italiano", fr: "Francés" },
+  en: { es: "Spanish", en: "English", it: "Italian", fr: "French" },
+  it: { es: "Spagnolo", en: "Inglese", it: "Italiano", fr: "Francese" },
+  fr: { es: "espagnol", en: "anglais", it: "italien", fr: "français" },
+  pt: { es: "Espanhol", en: "Inglês", it: "Italiano", fr: "Francês" },
+};
+const tourLangName = (TOUR_LANG_NAMES[lang] ?? TOUR_LANG_NAMES.en)[lang] ?? lang;
+// B11-VISUAL-CRO-POLISH: el resumen final dice también DÓNDE (dato ya existente del tour).
+const meetingPoint = String(tour?.puntoEncuentro || "").trim();
 
 const contactTitleByLang: Record<string, string> = {
   es: "Tus datos de contacto",
@@ -91,11 +118,12 @@ const STRAPI_API_BASE =
 
     <!-- Título principal -->
     <div>
-      <h2 class="text-lg md:text-2xl font-bold text-gray-900 leading-tight">
+      <h2 class="flex items-center gap-2 text-lg md:text-2xl font-bold text-gray-900 leading-tight">
+        <img src="/Logo-belgotours.webp" alt="" width="28" height="28" class="h-7 w-7 rounded-md object-contain" />
         {titleByLang[lang] || titleByLang.es}
       </h2>
-      <p class="text-gray-600 text-sm line-clamp-1 md:line-clamp-2 mt-0.5">
-        {tour?.titulo}
+      <p class="text-gray-700 text-sm font-medium mt-0.5">
+        {displayName}
       </p>
     </div>
 
@@ -143,12 +171,12 @@ const STRAPI_API_BASE =
         </>
       )}
 
-      {isSpecialTour && tour?.precio && (
+      {isSpecialTour && fixedPrice && (
         <>
-          {lang === "es" && `${tour.precio} € · pago al guía`}
-          {lang === "en" && `€${tour.precio} · pay the guide`}
-          {lang === "it" && `${tour.precio} € · pagamento alla guida`}
-          {lang === "fr" && `${tour.precio} € · paiement au guide`}
+          {lang === "es" && `${fixedPrice} € por persona · pago al guía`}
+          {lang === "en" && `€${fixedPrice} per person · pay the guide`}
+          {lang === "it" && `${fixedPrice} € a persona · pagamento alla guida`}
+          {lang === "fr" && `${fixedPrice} € par personne · paiement au guide`}
         </>
       )}
     </span>
@@ -186,12 +214,13 @@ const STRAPI_API_BASE =
 
   <div class="px-4 pt-3 md:px-7 md:pt-5 space-y-6 pb-28 bt-steps-body">
     <!-- PASO 1: FECHA / HORARIO / PARTICIPANTES -->
-    <div id="step1" class="booking-step active space-y-3 md:space-y-5">
+    <div id="step1" class="booking-step active space-y-3 md:space-y-5" data-reveal="date">
         <h3 class="text-lg md:text-xl font-bold text-gray-900">
-  {lang === "es" && "Selecciona fecha y hora"}
-  {lang === "en" && "Select date and time"}
-  {lang === "it" && "Seleziona data e orario"}
-  {lang === "fr" && "Choisissez date et horaire"}
+  {/* B11-BOOKING-CRO: revelado progresivo fecha → horario → participantes */}
+  {lang === "es" && "Elige una fecha"}
+  {lang === "en" && "Choose a date"}
+  {lang === "it" && "Scegli una data"}
+  {lang === "fr" && "Choisissez une date"}
 </h3>
     {/* UX-01 final: el aviso del free tour sobre el email se movió junto
         al campo de email (paso 2); aquí sólo quedan los de privado/especial */}
@@ -227,7 +256,7 @@ const STRAPI_API_BASE =
 
         <!-- Free tour: la regla de máx. 7 se explica una sola vez (el texto
              completo de abajo); en el resto la da el propio contador -->
-        <div class="min-w-0 space-y-4 border-t border-gray-200 pt-5 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-7">
+        <div class="bt-reveal-participants min-w-0 space-y-4 border-t border-gray-200 pt-5 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-7">
           <ParticipantCounter lang={lang} showMaxHint={!isFreeTour} />
 
 {isFreeTour && (
@@ -258,17 +287,17 @@ const STRAPI_API_BASE =
     {contactTitleByLang[lang] || contactTitleByLang.es}
   </h3>
 
-  <div class="bg-white border border-gray-200 rounded-xl p-3 text-sm text-gray-700 space-y-1">
+  <div class="bt-summary-tint rounded-xl p-3 text-sm space-y-1">
   <div class="flex justify-between">
-    <span>{lang === "es" ? "Fecha" : "Date"}</span>
+    <span>{lbl("date")}</span>
     <span class="font-semibold" id="step2SummaryDate">--</span>
   </div>
   <div class="flex justify-between">
-    <span>{lang === "es" ? "Hora" : "Time"}</span>
+    <span>{lbl("time")}</span>
     <span class="font-semibold" id="step2SummaryTime">--</span>
   </div>
   <div class="flex justify-between">
-    <span>{lang === "es" ? "Personas" : "People"}</span>
+    <span>{lbl("people")}</span>
     <span class="font-semibold" id="step2SummaryParticipants">--</span>
   </div>
 </div>
@@ -496,33 +525,37 @@ const STRAPI_API_BASE =
            para que "Confirmar reserva" quede a la vista sin scroll en
            móvil; comentarios y "cómo nos conociste" pasan debajo -->
       <section
-        class="bg-gray-50 rounded-2xl border border-gray-200 px-4 py-3"
+        class="bt-summary-tint rounded-2xl px-4 py-3"
         aria-labelledby="step3SummaryTitle"
       >
         <h4 id="step3SummaryTitle" class="sr-only">
           {bookingSummaryByLang[lang] || bookingSummaryByLang.es}
         </h4>
         <p class="text-sm font-semibold text-gray-900 leading-snug">
-          {tour?.titulo}
+          {displayName}
         </p>
         <dl class="bt-summary-line mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-700">
           <div>
-            <dt class="sr-only">{lang === "es" ? "Fecha" : "Date"}</dt>
+            <dt class="sr-only">{lbl("date")}</dt>
             <dd class="font-semibold text-gray-900" id="summaryDate">--/--/----</dd>
           </div>
           <div>
-            <dt class="sr-only">{lang === "es" ? "Horario" : "Time"}</dt>
+            <dt class="sr-only">{lbl("time")}</dt>
             <dd class="font-semibold text-gray-900" id="summaryTime">--:--</dd>
           </div>
           <div>
-            <dt class="sr-only">{lang === "es" ? "Participantes" : "Participants"}</dt>
+            <dt class="sr-only">{lbl("participants")}</dt>
             <dd id="summaryParticipants">--</dd>
           </div>
-          <div>
-            <dt class="sr-only">{lang === "es" ? "Idioma" : "Language"}</dt>
-            <dd class="uppercase">{lang}</dd>
+          <div class="items-baseline" style="gap:0.25rem">
+            {/* B11-HOME-MOBILE-PROGRESSIVE: idioma legible («Idioma: Español»), no el código «ES». Sólo presentación. */}
+            <dt>{lbl("language")}{lang === "fr" ? "\u00a0:" : ":"}</dt>
+            <dd>{tourLangName}</dd>
           </div>
         </dl>
+        {meetingPoint && (
+          <p class="mt-1.5 text-sm text-gray-700"><span class="font-semibold text-gray-900">{lbl("meeting")}:</span> {meetingPoint}</p>
+        )}
       </section>
 
       <label class="flex items-start gap-3 cursor-pointer">

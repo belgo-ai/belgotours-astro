@@ -19,7 +19,7 @@ const UI = {
     title: "BelgoAI Assistant",
     subtitlePrefix: "Para",
     ariaLabel: "¿Tienes dudas? Te ayudo con tu reserva",
-    hello: `¿Tienes dudas? Te ayudo con tu reserva del ${tourName}.`,
+    hello: `¿Tienes dudas sobre el ${tourName}? Te ayudo.`, // B11-BOOKING-CRO: corto y natural (no repite el título SEO)
     placeholder: "Escribe tu pregunta…",
     quick1: "Punto de encuentro",
     quick2: "⏱️ Duración y horarios",
@@ -32,7 +32,7 @@ const UI = {
     title: "BelgoAI Assistant",
     subtitlePrefix: "For",
     ariaLabel: "Questions about your booking? I can help",
-    hello: `Questions about your booking? I can help with the ${tourName}.`,
+    hello: `Questions about the ${tourName}? I can help.`,
     placeholder: "Type your question…",
     quick1: "Meeting point",
     quick2: "⏱️ Duration & schedule",
@@ -45,7 +45,7 @@ const UI = {
     title: "BelgoAI Assistant",
     subtitlePrefix: "Per",
     ariaLabel: "Dubbi sulla prenotazione? Posso aiutarti",
-    hello: `Dubbi sulla prenotazione? Posso aiutarti con il ${tourName}.`,
+    hello: `Dubbi sul ${tourName}? Ti aiuto io.`,
     placeholder: "Scrivi la tua domanda…",
     quick1: "Punto d’incontro",
     quick2: "⏱️ Durata e orari",
@@ -58,7 +58,7 @@ const UI = {
     title: "BelgoAI Assistant",
     subtitlePrefix: "Pour",
     ariaLabel: "Des questions sur ta réservation ? Je peux t'aider",
-    hello: `Des questions sur ta réservation ? Je peux t'aider pour le ${tourName}.`,
+    hello: `Des questions sur le ${tourName} ? Je peux vous aider.`,
     placeholder: "Écris ta question…",
     quick1: "Point de rencontre",
     quick2: "⏱️ Durée et horaires",
@@ -69,7 +69,15 @@ const UI = {
   },
 };
 
-const t = UI[lang] || UI.es;
+const baseUI = UI[lang] || UI.es;
+// B11-PRIVATE-TOURS: en los privados (solicitud de presupuesto) el saludo habla de la solicitud, no de una reserva.
+const PRIVATE_GREETING = {
+  es: { ariaLabel: "¿Tienes dudas? Te ayudo con tu solicitud", hello: `¿Tienes dudas sobre tu solicitud? Te ayudo con el ${tourName}.` },
+  en: { ariaLabel: "Questions about your request? I can help", hello: `Questions about your request? I can help with the ${tourName}.` },
+  it: { ariaLabel: "Dubbi sulla richiesta? Posso aiutarti", hello: `Dubbi sulla richiesta? Ti aiuto con il ${tourName}.` },
+  fr: { ariaLabel: "Des questions sur ta demande ? Je peux t'aider", hello: `Des questions sur votre demande ? Je peux vous aider pour la ${tourName}.` },
+};
+const t = tipo === "privado" ? { ...baseUI, ...(PRIVATE_GREETING[lang] || PRIVATE_GREETING.es) } : baseUI;
 
 ---
 
@@ -123,7 +131,7 @@ const t = UI[lang] || UI.es;
         </div>
         <button
           id="closeChatButton"
-          class="text-[#FACC15] hover:text-yellow-300 text-lg"
+          class="text-[#FACC15] hover:text-yellow-300 text-2xl leading-none w-11 h-11 -mr-3 -my-2 flex items-center justify-center rounded-full"
           aria-label="Cerrar chat"
         >
           ×
@@ -439,6 +447,17 @@ if (document.readyState === "loading") {
 @media (min-width: 768px) {
   #aiFloatingButton {
     bottom: calc(8rem + var(--bt-cookie-offset, 0px));
+  }
+}
+/* B10 Fase 2B — móvil: el botón entra en la propia línea de la barra
+   fija (hueco reservado a la izquierda del CTA, ver .bt-has-ai en
+   [tourSlug].astro) en lugar de flotar sobre el contenido. Aparece y
+   se oculta con la barra, como antes. */
+@media (max-width: 767px) {
+  #aiFloatingButton {
+    left: 1.4375rem;
+    right: auto;
+    bottom: calc(1.4375rem + var(--bt-cookie-offset, 0px));
   }
 }
 </style>

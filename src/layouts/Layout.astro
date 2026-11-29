@@ -3,6 +3,8 @@ import "@/styles/global.css";
 import WhatsAppFloat from "@/components/WhatsAppFloat.astro";
 import CookieBanner from "@/components/CookieBanner.astro";
 import { getTourLocalizationGroups } from "@/lib/tourCatalog";
+import { HOME_LANGS, ROOT_URL } from "@/lib/homeLocales";
+import { ABOUT_LANGS, ABOUT_PATHS, isAboutPath, SITE_NAME } from "@/lib/aboutLocales";
 
 
 interface Props {
@@ -40,7 +42,7 @@ const isLegal = ['/privacy','/terms','/cookies','/legal-notice'].some(p => hrefP
 
 // Home: contenido real verificado en las 5 (incluye pt: título, hero,
 // tours destacados, reviews, guías y footer tienen copy portugués real).
-const HOME_LANGS = ["es", "en", "it", "fr", "pt"];
+// Lista compartida con el selector raíz: src/lib/homeLocales.ts (B11 T-1).
 
 // Legal pages: solo /privacy tiene contenido pt real. terms/cookies/
 // legal-notice no tienen bloque `pt:` — no se ofrece esa alternativa.
@@ -66,17 +68,38 @@ if (isHomePage) {
   const family = [...groups.values()].find((members) =>
     members.some((m) => m.locale === currentLang && m.slug === currentSlug)
   );
-  if (family) {
+  // B11-XDEFAULT: sólo hay clúster si existe al menos otra versión real del
+  // MISMO producto (mismo documentId). Un tour con un solo idioma no emite
+  // hreflang (no hay versiones localizadas que anotar).
+  if (family && family.length >= 2) {
     hreflangLinks = family.map((m) => ({
       lang: m.locale,
       href: `https://belgotours.com/${m.locale}/tours/${m.slug}`,
     }));
   }
+} else if (isAboutPath(currentUrl)) {
+  // B11-BRAND-ENTITY-DEFENSE: familia About real (ES/EN/IT/FR/PT), cada una con su slug.
+  // x-default (regla general de clústeres de contenido equivalente, abajo) = About EN:
+  // un visitante de un idioma no cubierto (DE, NL…) busca la entidad, no un selector de Home.
+  hreflangLinks = ABOUT_LANGS.map((l) => ({ lang: l, href: `https://belgotours.com${ABOUT_PATHS[l]}` }));
 } else if (isLegal) {
   const legalKey = Object.keys(LEGAL_LANGS).find(p => hrefPath.startsWith(p));
   const legalLangs = legalKey ? LEGAL_LANGS[legalKey] : [];
   hreflangLinks = legalLangs.map(lang => ({lang, href: `https://belgotours.com/${lang}${hrefPath}`}));
 }
+
+// B11-XDEFAULT — x-default por clúster de contenido equivalente (nunca global):
+// - Homes → selector raíz `/` (T-1, congelado).
+// - Tours y legales con clúster → la versión en inglés de la MISMA página
+//   (miembro del clúster; mejor fallback para un idioma no soportado).
+//   Si el clúster no tiene versión EN → sin x-default.
+// - Páginas sin clúster (un solo idioma: blog, About, B2B, tours de un idioma)
+//   → sin hreflang ni x-default.
+const xDefaultHref: string | null = isHomePage
+  ? ROOT_URL
+  : hreflangLinks.length >= 2
+    ? (hreflangLinks.find((l) => l.lang === "en")?.href ?? null)
+    : null;
 ---
 
 
@@ -107,11 +130,14 @@ if (isHomePage) {
     {hreflangLinks.map(({lang, href}) => (
       <link rel="alternate" hreflang={lang} href={href} />
     ))}
-    <link rel="alternate" hreflang="x-default" href="https://belgotours.com/en/" />
+    {/* B11 T-1 + B11-XDEFAULT: ver xDefaultHref arriba. */}
+    {xDefaultHref && <link rel="alternate" hreflang="x-default" href={xDefaultHref} />}
 
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    {/* B11-BRAND-ENTITY-DEFENSE: un dominio = un nombre de sitio (también en /es, /en, /it, /fr y /pt). */}
+    <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:url" content={`https://belgotours.com${currentUrl}`} />
     <!-- B09 Gate 12: /og-image.jpg no existe — 404 confirmado en
          producción, cada share social del sitio entero mostraba

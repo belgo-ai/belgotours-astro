@@ -1,4 +1,5 @@
 ---
+import { GENERAL_SUPPORT_WHATSAPP, waLink } from "@/lib/contact";
 import Icon from "@/components/icons/Icon.astro";
 /**
  * BookingCalendar.astro — conectado a Strapi (SSR)
@@ -65,7 +66,7 @@ const TEXTS: Record<
 > = {
   es: {
     selectDate: "Selecciona una fecha",
-    selectTime: "Selecciona un horario",
+    selectTime: "Elige un horario",
     noTimes: "No hay horarios para esta fecha",
     maxPeople: "Plazas disponibles",
     calendarOpenLabel: "Ver calendario completo",
@@ -77,7 +78,7 @@ const TEXTS: Record<
   },
   en: {
     selectDate: "Select a date",
-    selectTime: "Select a time",
+    selectTime: "Choose a time",
     noTimes: "No times available for this date",
     maxPeople: "Available spots",
     calendarOpenLabel: "See full calendar",
@@ -89,7 +90,7 @@ const TEXTS: Record<
   },
   it: {
     selectDate: "Seleziona una data",
-    selectTime: "Seleziona un orario",
+    selectTime: "Scegli un orario",
     noTimes: "Nessun orario disponibile per questa data",
     maxPeople: "Posti disponibili",
     calendarOpenLabel: "Vedi calendario completo",
@@ -313,6 +314,36 @@ const fechasDisponibles = [
   ...new Set(horarios.map((h: Horario) => h.fecha)),
 ] as string[];
 
+// B11-TECH-HYGIENE — sin fechas futuras: alternativa de ASISTENCIA (no reserva, no compra, no salida
+// garantizada) por el WhatsApp de asistencia general. Hoy sólo afecta al free tour de Brujas (0 fechas).
+// Cuenta sólo horarios todavía reservables en hora de Bruselas (misma regla que el calendario:
+// un horario de hoy ya pasado no cuenta). Sin esto, un tour cuyo único horario era hoy por la mañana
+// quedaba sin fechas en pantalla y sin la alternativa de asistencia.
+const brusselsNow = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Brussels", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()).replace(",", "");
+const [bxDate, bxTime] = brusselsNow.split(" ");
+const bookableNow = horarios.filter((h: Horario) => h.fecha > bxDate || (h.fecha === bxDate && String(h.hora).slice(0, 5) > bxTime));
+const noFutureDates = bookableNow.length === 0;
+const zhCity = (tour?.ciudad === "brujas")
+  ? { es: "Brujas", en: "Bruges", it: "Bruges", fr: "Bruges" }
+  : { es: "Bruselas", en: "Brussels", it: "Bruxelles", fr: "Bruxelles" };
+const zhLang = (["es", "en", "it", "fr"].includes(safeLang) ? safeLang : "es") as "es" | "en" | "it" | "fr";
+const zhTourName = String(tour?.titulo || "").split(" – ")[0].trim();
+const ZERO_HELP = {
+  es: { title: "¿No encuentras fechas disponibles?", text: `Escríbenos y te orientamos sobre las opciones para visitar ${zhCity.es}.`, cta: "Consultar por WhatsApp",
+        msg: `Hola, estoy interesado/a en el ${zhTourName}. Veo que ahora no hay fechas disponibles. ¿Me pueden orientar?` },
+  en: { title: "Can't find any available dates?", text: `Message us and we'll help you with your options for visiting ${zhCity.en}.`, cta: "Ask on WhatsApp",
+        msg: `Hello, I'm interested in the ${zhTourName}. I can see there are no dates available right now. Could you advise me?` },
+  it: { title: "Non trovi date disponibili?", text: `Scrivici e ti orientiamo sulle opzioni per visitare ${zhCity.it}.`, cta: "Chiedi su WhatsApp",
+        msg: `Ciao, sono interessato/a al ${zhTourName}. Vedo che al momento non ci sono date disponibili. Potete consigliarmi?` },
+  fr: { title: "Vous ne trouvez pas de date disponible ?", text: `Écrivez-nous et nous vous conseillerons sur les possibilités pour visiter ${zhCity.fr}.`, cta: "Demander sur WhatsApp",
+        msg: `Bonjour, je suis intéressé(e) par le ${zhTourName}. Je vois qu'il n'y a pas de date disponible pour le moment. Pouvez-vous me conseiller ?` },
+}[zhLang];
+// Caso aprobado por el propietario (texto exacto del free tour de Brujas en español).
+if (tour?.slug === "free-tour-brujas" && zhLang === "es") {
+  ZERO_HELP.msg = "Hola, estoy interesado/a en el Free Tour de Brujas en español. Veo que ahora no hay fechas disponibles. ¿Me pueden orientar?";
+}
+const zeroHelpHref = waLink(GENERAL_SUPPORT_WHATSAPP, ZERO_HELP.msg);
+
 const firstDate = fechasDisponibles[0] ?? todayISO();
 const lastDate = fechasDisponibles[fechasDisponibles.length - 1] ?? firstDate;
 ---
@@ -339,6 +370,21 @@ const lastDate = fechasDisponibles[fechasDisponibles.length - 1] ?? firstDate;
     <div class="quick-dates-fade md:hidden" aria-hidden="true"></div>
   </div>
 
+  {noFutureDates && (
+    <div class="rounded-xl border border-yellow-300 bg-yellow-50 p-4" data-zero-availability-help
+         data-tour-slug={tour?.slug ?? ""} data-tour-city={tour?.ciudad ?? ""} data-lang={zhLang}>
+      <p class="font-semibold text-gray-900">{ZERO_HELP.title}</p>
+      <p class="mt-1 text-sm text-gray-700">{ZERO_HELP.text}</p>
+      <a href={zeroHelpHref} target="_blank" rel="noopener" data-contact-whatsapp
+         class="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-gray-900 bg-white px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50">
+        {ZERO_HELP.cta}
+      </a>
+    </div>
+  )}
+
+  <!-- B10 2A.1 — ancla del calendario: en móvil (≤768) el panel sigue
+       inline; desde 769 px es un popover posicionado sobre el contenido -->
+  <div class="cal-anchor">
   <!-- Toggle calendario visual -->
   <button
   type="button"
@@ -360,7 +406,7 @@ const lastDate = fechasDisponibles[fechasDisponibles.length - 1] ?? firstDate;
        lo demás dentro del rango se marca UNAVAILABLE, nunca inventado -->
   <div
     id="calendarPanel"
-    class="hidden mt-3 border border-gray-200 rounded-2xl p-4 bg-white shadow-sm w-full md:max-w-sm"
+    class="hidden mt-2 md:mt-3 border border-gray-200 rounded-2xl p-4 bg-white shadow-sm w-full md:max-w-sm"
     role="group"
     aria-label={texts.selectDate}
   >
@@ -391,6 +437,7 @@ const lastDate = fechasDisponibles[fechasDisponibles.length - 1] ?? firstDate;
       </span>
     </div>
   </div>
+  </div>
 
   <!-- Estado interno de fecha seleccionada — nunca visible, la UI real
        es quickDates + calendarPanel -->
@@ -405,8 +452,8 @@ const lastDate = fechasDisponibles[fechasDisponibles.length - 1] ?? firstDate;
 
 </div>
 
-  <!-- Horarios -->
-  <div>
+  <!-- Horarios — B11-BOOKING-CRO: aparece al elegir fecha (revelado progresivo) -->
+  <div class="bt-reveal-time">
     <label class="block font-semibold mb-2 md:mb-3 text-gray-800">
       {texts.selectTime}
     </label>
@@ -418,6 +465,19 @@ const lastDate = fechasDisponibles[fechasDisponibles.length - 1] ?? firstDate;
   </div>
 </div>
 
+<script is:inline>
+  // B11-TECH-HYGIENE — evento de ASISTENCIA (contact_whatsapp), nunca booking_confirmed/purchase/generate_lead.
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest && e.target.closest("[data-contact-whatsapp]");
+    if (!a) return;
+    var box = a.closest("[data-zero-availability-help]");
+    var d = box ? box.dataset : {};
+    window.BTAnalytics && window.BTAnalytics.trackEvent && window.BTAnalytics.trackEvent("contact_whatsapp", {
+      tour_slug: d.tourSlug || "", tour_city: d.tourCity || "", content_language: d.lang || "",
+      tour_language: d.lang || "", context: "zero_availability"
+    });
+  });
+</script>
 <script type="application/json" id="horarios-data" set:html={JSON.stringify(horarios)}></script>
 <script type="application/json" id="fechas-data" set:html={JSON.stringify(fechasDisponibles)}></script>
 
@@ -532,8 +592,21 @@ function computeValidDates(): string[] {
 // 8, §11): cambiar de fecha SIEMPRE invalida cualquier horario
 // previamente elegido, sin depender del evento "change" de un
 // <input type="date"> que ya no es visible ni interactivo.
+function setReveal(stage: "time" | "participants") {
+  const step1 = document.getElementById("step1");
+  if (!step1) return;
+  // Sólo avanza: lo ya mostrado sigue visible para poder cambiar la selección.
+  if (stage === "participants" || step1.dataset.reveal === "date") step1.dataset.reveal = stage;
+}
+
 function selectDate(fecha: string, isInitial: boolean) {
   fechaPicker.value = fecha;
+  setReveal("time");
+  // B11-BOOKING-CRO: primera elección explícita de fecha en esta vista (una vez; sin ruido)
+  if (!isInitial && !(window as any).__btDateSelected) {
+    (window as any).__btDateSelected = true;
+    (window as any).BTAnalytics?.trackEvent("date_selected", { ...((window as any).__BT_TOUR__ || {}), selected_date: fecha });
+  }
 
   const state = ((window as any).bookingState = (window as any).bookingState || {});
   state.selectedDate = null;
@@ -626,7 +699,7 @@ function renderQuickDates() {
 
   const limitedDates = validDates.slice(0, 10);
 
-  limitedDates.forEach((fecha: string, index: number) => {
+  limitedDates.forEach((fecha: string) => {
     const btn = document.createElement("button");
     btn.type = "button";
 
@@ -672,13 +745,8 @@ btn.setAttribute("aria-pressed", "false");
 
     quickDatesContainer.appendChild(btn);
 
-    if (index === 0) {
-  btn.dataset.initial = "true";
-  setTimeout(() => {
-    btn.click();
-    btn.dataset.initial = "";
-  }, 0);
-}
+    // B11-BOOKING-CRO: ya no se preselecciona la primera fecha; el usuario elige la fecha
+    // de forma explícita (evita reservar «mañana» sin darse cuenta) y entonces aparecen los horarios.
   });
 }
 
@@ -806,7 +874,10 @@ function renderCalendarGrid() {
     }
 
     if (isAvailable) {
-      btn.addEventListener("click", () => selectDate(iso, false));
+      btn.addEventListener("click", () => {
+        selectDate(iso, false);
+        closeCalendarPopover(true);
+      });
     }
 
     calendarGrid.appendChild(btn);
@@ -857,6 +928,22 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("focus", reconcileBrusselsTime);
 
+// B10 2A.1 — desde 769 px el calendario es un popover (CSS) que se
+// cierra al elegir fecha, con el mismo control, con Escape, al pulsar
+// fuera o al salir con el teclado. En móvil nada de esto aplica.
+const calendarPopoverMQ = window.matchMedia("(min-width: 769px)");
+const calendarAnchor = toggleBtn?.closest(".cal-anchor") as HTMLElement | null;
+const isCalendarPopoverOpen = () =>
+  calendarPopoverMQ.matches &&
+  !!calendarPanel &&
+  !calendarPanel.classList.contains("hidden") &&
+  !!document.getElementById("bookingPanel")?.classList.contains("open");
+function closeCalendarPopover(returnFocus: boolean) {
+  if (!isCalendarPopoverOpen()) return;
+  toggleBtn?.click();
+  if (returnFocus) (toggleBtn as HTMLElement | null)?.focus({ preventScroll: true });
+}
+
 if (toggleBtn instanceof HTMLButtonElement) {
   toggleBtn.addEventListener("click", () => {
     const willOpen = calendarPanel?.classList.contains("hidden");
@@ -876,7 +963,34 @@ if (toggleBtn instanceof HTMLButtonElement) {
       if (target > maxMonth) target = maxMonth;
       viewMonth = target;
       renderCalendarGrid();
+      // Popover: que quede entero a la vista dentro del panel de reserva
+      if (calendarPopoverMQ.matches) {
+        calendarPanel?.scrollIntoView({ block: "nearest", behavior: "auto" });
+      }
     }
+  });
+
+  // Escape cierra sólo el popover: fase de captura en window, antes del
+  // manejador de bookingPanel.js (captura en document), que respeta
+  // defaultPrevented y entonces no cierra la reserva.
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key !== "Escape" || !isCalendarPopoverOpen()) return;
+      // El modal de cookies, si está encima, conserva su propio Escape
+      if (document.querySelector("dialog.cookie-dialog[open]")) return;
+      e.preventDefault();
+      closeCalendarPopover(true);
+    },
+    true
+  );
+  document.addEventListener("pointerdown", (e) => {
+    if (!isCalendarPopoverOpen() || !calendarAnchor) return;
+    if (!calendarAnchor.contains(e.target as Node)) closeCalendarPopover(false);
+  });
+  calendarAnchor?.addEventListener("focusout", (e) => {
+    const next = e.relatedTarget as Node | null;
+    if (next && !calendarAnchor.contains(next)) closeCalendarPopover(false);
   });
 }
 
@@ -1051,6 +1165,7 @@ function getUrgencyText(spots: number): string | null {
   }
 }, 0);
 
+      setReveal("participants");
       window.dispatchEvent(new CustomEvent("dateSelected"));
       window.dispatchEvent(new CustomEvent("timeSelected"));
 
@@ -1253,5 +1368,44 @@ function getUrgencyText(spots: number): string | null {
 
 .calendar-day[disabled] {
   background: transparent;
+}
+
+/* B10 2A.1 — popover desde 769 px (móvil ≤768: inline, sin cambios).
+   769–1023 (hoja de una columna): se despliega bajo el control.
+   ≥1024 (modal de dos columnas): a la derecha del control, crece hacia
+   arriba sobre la columna de participantes, para que fechas rápidas y
+   control sigan a la vista. No altera la altura del paso 1. */
+@media (min-width: 769px) {
+  .cal-anchor {
+    position: relative;
+  }
+  #calendarPanel {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    width: 22rem;
+    max-width: none;
+    margin: 0;
+    padding: 0.875rem;
+    border-color: #e5e7eb;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.06);
+    /* al abrir se lleva a la vista sin quedar bajo la barra Continuar */
+    scroll-margin-top: 1rem;
+    scroll-margin-bottom: 6rem;
+  }
+  #calendarPanel > div:first-child {
+    margin-bottom: 0.5rem;
+  }
+  #calendarPanel :global(.calendar-day) {
+    height: 2.25rem;
+  }
+}
+@media (min-width: 1024px) {
+  #calendarPanel {
+    top: auto;
+    bottom: 0;
+    left: calc(100% + 1.25rem);
+  }
 }
 </style>

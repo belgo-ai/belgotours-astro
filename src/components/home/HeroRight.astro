@@ -14,7 +14,7 @@ const { imageUrl, lang } = Astro.props;
 const TEXTS = {
   es: {
     title: "Free Tour por el centro histórico",
-    subtitle: "Bruselas · Guía local · Grupos reducidos",
+    subtitle: "Bruselas · Guía local",
     duration: "2 h 15 min",
     languages: "Varios idiomas",
     price: "Aportación libre",
@@ -24,7 +24,7 @@ const TEXTS = {
   },
   en: {
     title: "Free Walking Tour of the Historic Center",
-    subtitle: "Brussels · Local guide · Small groups",
+    subtitle: "Brussels · Local guide",
     duration: "2 h 15 min",
     languages: "Multiple languages",
     price: "Pay what you want",
@@ -34,7 +34,7 @@ const TEXTS = {
   },
   it: {
     title: "Free Tour del centro storico",
-    subtitle: "Bruxelles · Guida locale · Piccoli gruppi",
+    subtitle: "Bruxelles · Guida locale",
     duration: "2 h 15 min",
     languages: "Più lingue",
     price: "Offerta libera",
@@ -44,9 +44,10 @@ const TEXTS = {
   },
   fr: {
     title: "Free Tour du centre historique",
-    subtitle: "Bruxelles · Guide local · Petits groupes",
+    subtitle: "Bruxelles · Guide local",
     duration: "2 h 15 min",
-    languages: "Plusieurs langues",
+    // B11-BRAND-ENTITY-DEFENSE: le free tour n'existe pas en français
+    languages: "En espagnol, anglais ou italien",
     price: "Contribution libre",
     description:
       "Réservez sans paiement préalable. À la fin du tour, vous décidez librement du montant à offrir selon votre expérience.",
@@ -54,9 +55,10 @@ const TEXTS = {
   },
   pt: {
     title: "Free Tour pelo centro histórico",
-    subtitle: "Bruxelas · Guia local · Grupos pequenos",
+    subtitle: "Bruxelas · Guia local",
     duration: "2 h 15 min",
-    languages: "Vários idiomas",
+    // B11-BRAND-ENTITY-DEFENSE: não há tours em português
+    languages: "Em espanhol, inglês ou italiano",
     price: "Contribuição livre",
     description:
       "Reserve sem pagamento antecipado. Ao final do tour, você decide livremente quanto contribuir de acordo com sua experiência.",
@@ -72,32 +74,37 @@ const t = TEXTS[lang] ?? TEXTS.es;
   - Visual de apoyo
   - Desktop only
 -->
-<div class="relative hidden lg:block max-w-md mx-auto">
-  <article class="bg-white rounded-3xl border border-neutral-200 shadow-soft overflow-hidden">
+<div class="relative hidden lg:block">
+  <article class="bg-white rounded-2xl shadow-float overflow-hidden">
 
     <!-- IMAGEN -->
-    <div class="relative h-60 overflow-hidden">
-      <img
-        src={imageUrl}
-        alt={t.alt}
-        width="768"
-        height="768"
-        loading="lazy"
-        decoding="async"
-        class="w-full h-full object-cover object-[50%_30%]"
-      />
-      <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-black/20 to-transparent"></div>
+    <!-- B10 2C — 16:9: la tarjeta termina por encima del botón flotante de WhatsApp en 1024–1280 -->
+    <div class="relative aspect-[16/9] overflow-hidden">
+      <!-- B10 Fase 3 — en escritorio está en el primer pantallazo: carga
+           inmediata. Por debajo de 1024 la tarjeta está oculta: fuente vacía. -->
+      <picture class="contents">
+        <source media="(max-width: 1023px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />
+        <img
+          src={imageUrl}
+          alt={t.alt}
+          width="768"
+          height="768"
+          loading="eager"
+          decoding="async"
+          class="w-full h-full object-cover object-[50%_30%]"
+        />
+      </picture>
     </div>
 
     <!-- CONTENIDO -->
-    <div class="p-5 space-y-4">
+    <div class="p-5 space-y-3">
 
       <!-- TÍTULO -->
       <div>
-        <h3 class="text-base md:text-lg font-semibold text-neutral-900">
+        <h3 class="text-lg font-bold leading-snug text-neutral-900">
           {t.title}
         </h3>
-        <p class="text-sm text-neutral-500 mt-1">
+        <p class="text-sm text-neutral-600 mt-1">
           {t.subtitle}
         </p>
       </div>

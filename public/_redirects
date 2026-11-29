@@ -16,13 +16,23 @@ https://reservas.belgotours.com/*   https://belgotours.com/es/   301!
 /fr/inicio/                  /fr/        301
 
 # ======================================
+# B11-TECH-HYGIENE — 404 heredadas con impresiones → su equivalente real
+# ======================================
+/free-tour-de-bruselas                    /es/tours/free-tour-bruselas        301
+/que-ver-y-hacer-en-bruselas-descubre-los-lugares-imprescindibles-para-tu-visita/   /es/blog/que-ver-en-bruselas   301
+/fr/politica-de-privacidad                /fr/privacy                         301
+/eseguntas-frecuentes-sobre-free-tours-y-tours-privados-en-brujas   /es/tours/free-tour-brujas   301
+
+# ======================================
 # FREE TOURS (URLs antiguas y slugs cruzados)
 # ======================================
 /free-tour-bruselas-espanol/              /es/tours/free-tour-bruselas        301
 /en/free-tour-brussels-english/           /en/tours/free-tour-brussels        301
 /it/free-tour-di-bruxelles-in-italiano/   /it/tours/free-tour-bruxelles       301
-/fr/free-tour-brussels-english/           /fr/tours/tour-prive-bruxelles      301
-/fr/free-tour-bruselas-espanol/           /fr/tours/tour-prive-bruxelles      301
+# B11-TECH-HYGIENE: destino corregido (antes /fr/tours/tour-prive-bruxelles; no equivalente)
+/fr/free-tour-brussels-english/           /en/tours/free-tour-brussels      301
+# B11-TECH-HYGIENE: destino corregido (antes /fr/tours/tour-prive-bruxelles; no equivalente)
+/fr/free-tour-bruselas-espanol/           /es/tours/free-tour-bruselas      301
 /es/free-tour-bruselas/                   /es/tours/free-tour-bruselas        301
 
 # Tours en idioma incorrecto — slug francés en ruta española/inglesa
@@ -34,12 +44,18 @@ https://reservas.belgotours.com/*   https://belgotours.com/es/   301!
 /en/tours/free-tour-bruxelles             /en/tours/free-tour-brussels        301
 /en/tours/free-tour-bruselas/             /en/tours/free-tour-brussels        301
 /en/tours/free-tour-bruselas              /en/tours/free-tour-brussels        301
-/fr/tours/free-tour-bruselas/             /fr/tours/tour-prive-bruxelles      301
-/fr/tours/free-tour-bruselas              /fr/tours/tour-prive-bruxelles      301
-/fr/tours/free-tour-brussels/             /fr/tours/tour-prive-bruxelles      301
-/fr/tours/free-tour-brussels              /fr/tours/tour-prive-bruxelles      301
-/fr/tours/free-tour-bruxelles/            /fr/tours/tour-prive-bruxelles      301
-/fr/tours/free-tour-bruxelles             /fr/tours/tour-prive-bruxelles      301
+# B11-TECH-HYGIENE: destino corregido (antes /fr/tours/tour-prive-bruxelles; no equivalente)
+/fr/tours/free-tour-bruselas/             /es/tours/free-tour-bruselas      301
+# B11-TECH-HYGIENE: destino corregido (antes /fr/tours/tour-prive-bruxelles; no equivalente)
+/fr/tours/free-tour-bruselas              /es/tours/free-tour-bruselas      301
+# B11-TECH-HYGIENE: destino corregido (antes /fr/tours/tour-prive-bruxelles; no equivalente)
+/fr/tours/free-tour-brussels/             /en/tours/free-tour-brussels      301
+# B11-TECH-HYGIENE: destino corregido (antes /fr/tours/tour-prive-bruxelles; no equivalente)
+/fr/tours/free-tour-brussels              /en/tours/free-tour-brussels      301
+# B11-TECH-HYGIENE: destino corregido (antes /fr/tours/tour-prive-bruxelles; no equivalente)
+/fr/tours/free-tour-bruxelles/            /fr/      301
+# B11-TECH-HYGIENE: destino corregido (antes /fr/tours/tour-prive-bruxelles; no equivalente)
+/fr/tours/free-tour-bruxelles             /fr/      301
 /pt/tours/free-tour-bruxelles/            /pt/                                301
 /pt/tours/free-tour-bruxelles             /pt/                                301
 /it/tours/free-tour-bruselas/             /it/tours/free-tour-bruxelles       301
@@ -59,11 +75,16 @@ https://reservas.belgotours.com/*   https://belgotours.com/es/   301!
 # ======================================
 # TOUR CHOCOLATE — slugs cruzados
 # ======================================
-/fr/tours/tour-chocolate-cerveza-bruselas/   /fr/tours/tour-prive-bruxelles   301
-/fr/tours/tour-chocolate-cerveza-bruselas    /fr/tours/tour-prive-bruxelles   301
-/en/tours/tour-chocolate-cerveza-bruselas/   /en/tours/free-tour-brussels     301
-/en/tours/tour-chocolate-cerveza-bruselas    /en/tours/free-tour-brussels     301
-/it/tours/tour-chocolate-cerveza-bruselas    /it/tours/free-tour-bruxelles    301
+# B11-TECH-HYGIENE: destino corregido (antes /fr/tours/tour-prive-bruxelles; no equivalente)
+/fr/tours/tour-chocolate-cerveza-bruselas/   /es/tours/tour-chocolate-cerveza-bruselas   301
+# B11-TECH-HYGIENE: destino corregido (antes /fr/tours/tour-prive-bruxelles; no equivalente)
+/fr/tours/tour-chocolate-cerveza-bruselas    /es/tours/tour-chocolate-cerveza-bruselas   301
+# B11-TECH-HYGIENE: destino corregido (antes /en/tours/free-tour-brussels; no equivalente)
+/en/tours/tour-chocolate-cerveza-bruselas/   /es/tours/tour-chocolate-cerveza-bruselas     301
+# B11-TECH-HYGIENE: destino corregido (antes /en/tours/free-tour-brussels; no equivalente)
+/en/tours/tour-chocolate-cerveza-bruselas    /es/tours/tour-chocolate-cerveza-bruselas     301
+# B11-TECH-HYGIENE: destino corregido (antes /it/tours/free-tour-bruxelles; no equivalente)
+/it/tours/tour-chocolate-cerveza-bruselas    /es/tours/tour-chocolate-cerveza-bruselas    301
 
 # ======================================
 # TOUR PRIVADO — slugs cruzados
@@ -90,17 +111,18 @@ https://reservas.belgotours.com/*   https://belgotours.com/es/   301!
 /tour/free-tour-brujas/                   /es/tours/free-tour-brujas          301
 /tour/                                    /es/                                301
 /en/tour/free-tour-brussels/              /en/tours/free-tour-brussels        301
-/fr/tour/free-tour-de-bruselas/           /fr/tours/tour-prive-bruxelles      301
+# B11-TECH-HYGIENE: destino corregido (antes /fr/tours/tour-prive-bruxelles; no equivalente)
+/fr/tour/free-tour-de-bruselas/           /es/tours/free-tour-bruselas      301
 /fr/tour/visite-privee-de-bruxelles/      /fr/tours/tour-prive-bruxelles      301
 
 # ======================================
 # PÁGINAS ANTIGUAS — Blog/FAQ/Contacto WordPress
 # ======================================
-/it/chi-siamo-belgotours                  /it/                                301
+# B11-BRAND-ENTITY-DEFENSE: retirada (ahora es la página About real): /it/chi-siamo-belgotours                  /it/                                301
 /it/contacto                              /it/                                301
 /en/contacto                              /en/                                301
 /home/contacto                            /es/                                301
-/en/about-belgotours                      /en/                                301
+# B11-BRAND-ENTITY-DEFENSE: retirada (ahora es la página About real): /en/about-belgotours                      /en/                                301
 /en/cancellation                          /en/                                301
 /es/cancelacion                           /es/                                301
 /en/faq                                   /en/                                301
@@ -115,7 +137,8 @@ https://reservas.belgotours.com/*   https://belgotours.com/es/   301!
 # PÁGINAS ANTIGUAS — Slugs largos de WordPress
 # ======================================
 /descubre-brujas-free-tours-y-tours-privados-para-explorar-la-ciudad-de-los-canales/blog         /es/tours/free-tour-brujas   301
-/descubre-brujas-free-tours-y-tours-privados-para-explorar-la-ciudad-de-los-canales/tours/tour-chocolate-cerveza-bruselas   /es/tours/tour-chocolate-cerveza-bruselas   301
+# B11-TECH-HYGIENE: destino corregido (antes /es/tours/tour-chocolate-cerveza-bruselas; no equivalente)
+/descubre-brujas-free-tours-y-tours-privados-para-explorar-la-ciudad-de-los-canales/tours/tour-chocolate-cerveza-bruselas   /es/tours/free-tour-brujas   301
 # itscubre-brujas.../blog eliminada por B06C — la URL nombra "Brujas"
 # ("ciudad de los canales") y redirigía a un tour de BRUSELAS en IT
 # sin contenido real de Brujas en italiano. Ver LEGACY-001.
@@ -123,7 +146,8 @@ https://reservas.belgotours.com/*   https://belgotours.com/es/   301!
 /enscubre-brujas-free-tours-y-tours-privados-para-explorar-la-ciudad-de-los-canales/contacto     /en/   301
 /preguntas-frecuentes-sobre-free-tours-y-tours-privados-en-brujas/blog                           /es/   301
 /preguntas-frecuentes-sobre-free-tours-y-tours-privados-en-brujas/legal-notice                   /es/legal-notice   301
-/preguntas-frecuentes-sobre-free-tours-en-brujas/                                                /es/   301
+# B11-TECH-HYGIENE: destino corregido (antes /es/; no equivalente)
+/preguntas-frecuentes-sobre-free-tours-en-brujas/                                                /es/tours/free-tour-brujas   301
 /plantilla-tour-privado/contacto          /es/tours/tour-privado-bruselas     301
 /plantilla-tour-privado/tours/tour-privado-brujas   /es/tours/tour-privado-brujas   301
 /plantilla-tour-privado/                  /es/tours/tour-privado-bruselas     301
@@ -137,7 +161,8 @@ https://reservas.belgotours.com/*   https://belgotours.com/es/   301!
 /free-tour-brujas                         /es/tours/free-tour-brujas          301
 /tour-privado-bruselas/                   /es/tours/tour-privado-bruselas     301
 /descubre-brujas/                         /es/tours/free-tour-brujas          301
-/que-ver-y-hacer-en-bruselas/             /es/                                301
+# B11-TECH-HYGIENE: destino corregido (antes /es/; no equivalente)
+/que-ver-y-hacer-en-bruselas/             /es/blog/que-ver-en-bruselas                                301
 /terminos-privacidad-belgotours/          /es/terms                           301
 /fr/politique-de-confidentialite/         /fr/privacy                         301
 
@@ -153,11 +178,13 @@ https://reservas.belgotours.com/*   https://belgotours.com/es/   301!
 /fr/visite-privee-de-bruxelles/           /fr/tours/tour-prive-bruxelles      301
 /fr/visite-privee-des-marolles/           /fr/tours/tour-prive-bruxelles      301
 /fr/visite-privee-du-quartier-europeen/   /fr/tours/tour-prive-bruxelles      301
-/fr/free-tour-de-bruxelles/               /fr/tours/tour-prive-bruxelles      301
+# B11-TECH-HYGIENE: destino corregido (antes /fr/tours/tour-prive-bruxelles; no equivalente)
+/fr/free-tour-de-bruxelles/               /fr/      301
 /fr/tour-privado-amberes/                 /fr/                                301
 /en/what-to-see-and-do-in-brussels-discover-the-must-visit-spots-for-your-trip/   /en/tours/free-tour-brussels   301
 /en/descubre-bruselas-con-nuestros-free-tours-la-mejor-forma-de-conocer-la-ciudad/   /en/tours/free-tour-brussels   301
-/fr/decouvrez-bruxelles-avec-nos-free-tours-la-meilleure-facon-de-decouvrir-la-ville/   /fr/tours/tour-prive-bruxelles   301
+# B11-TECH-HYGIENE: destino corregido (antes /fr/tours/tour-prive-bruxelles; no equivalente)
+/fr/decouvrez-bruxelles-avec-nos-free-tours-la-meilleure-facon-de-decouvrir-la-ville/   /fr/   301
 /it/free-tour-di-bruxelles-in-italiano/   /it/tours/free-tour-bruxelles       301
 
 # ======================================

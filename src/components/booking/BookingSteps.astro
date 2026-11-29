@@ -94,10 +94,12 @@ const steps = [
     background: #0a0a0a;
     color: #fff;
   }
+  /* B11-VISUAL-CRO-POLISH: hecho = contorno navy (el amarillo queda sólo para la acción principal).
+     El estado no depende sólo del color: el actual lleva relleno, etiqueta y aria-current. */
   .bt-step[data-state="done"]::before {
-    border-color: #facc15;
-    background: #facc15;
-    color: #0a0a0a;
+    border-color: #111827;
+    background: #fff;
+    color: #111827;
   }
   /* Móvil estrecho: una sola fila. Sólo el paso actual muestra su
      etiqueta; las demás quedan disponibles para lectores de pantalla. */

@@ -242,6 +242,13 @@ const bookingErrorText = document.getElementById("bookingErrorText");
 const bookingErrorBackBtn = document.getElementById("bookingErrorBackBtn");
 
 function showBookingError(message: string, opts: { backToStep1?: boolean } = {}) {
+  // B11-BOOKING-CRO: error del flujo de reserva (backend, red, sesión caducada). Sin el texto del
+  // mensaje (puede venir del servidor) ni datos personales: sólo el tour, el paso y si obliga a volver.
+  (window as any).BTAnalytics?.trackEvent("booking_error", {
+    ...((window as any).__BT_TOUR__ || {}),
+    step: currentStep,
+    back_to_step1: !!opts.backToStep1,
+  });
   if (!bookingErrorBanner || !bookingErrorText) {
     // Red de seguridad si el markup no está presente por algún motivo
     alert(message);
@@ -860,6 +867,8 @@ step2Inputs.forEach((input) => {
           ...((window as any).__BT_TOUR__ || {}),
           selected_date: state.selectedDate,
           selected_time: state.selectedTime,
+          // B11-BOOKING-CRO: el tamaño del grupo entra en el paso de contacto (sin PII)
+          participants_total: Number(state.participants?.adults ?? 1) + Number(state.participants?.children ?? 0),
         });
         return;
       }

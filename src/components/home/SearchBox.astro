@@ -28,6 +28,23 @@ const TEXTS = {
 };
 
 const t = TEXTS[lang] ?? TEXTS.es;
+// B11-HOME-MOBILE-PROGRESSIVE: en móvil/tablet (<1024) una decisión cada vez; títulos propios.
+const MOBILE_LABELS: Record<string, { city: string; lang: string; tours: string }> = {
+  es: { city: "¿Dónde quieres hacer el tour?", lang: "¿En qué idioma quieres hacerlo?", tours: "Elige tu tour" },
+  en: { city: "Where do you want to take the tour?", lang: "Which language should the tour be in?", tours: "Choose your tour" },
+  it: { city: "Dove vuoi fare il tour?", lang: "In che lingua vuoi fare il tour?", tours: "Scegli il tuo tour" },
+  fr: { city: "Où voulez-vous faire la visite ?", lang: "Dans quelle langue souhaitez-vous la visite ?", tours: "Choisissez votre visite" },
+  pt: { city: "Onde quer fazer o tour?", lang: "Em que idioma quer fazer o tour?", tours: "Escolha seu tour" },
+};
+const m = MOBILE_LABELS[lang] ?? MOBILE_LABELS.es;
+// B11-BRAND-ENTITY-DEFENSE: aviso traducido (antes sólo en español, visible en la Home PT).
+const PLACEHOLDER: Record<string, string> = {
+  es: "↑ Selecciona un idioma para ver los tours",
+  en: "↑ Choose a language to see the tours",
+  it: "↑ Scegli una lingua per vedere i tour",
+  fr: "↑ Choisissez une langue pour voir les visites",
+  pt: "↑ Escolha o idioma do tour (espanhol, inglês ou italiano) para ver as opções",
+};
 
 const LANG_META: Record<string, { label: string; flag: string }> = {
   es: { label: "Español", flag: "🇪🇸" },
@@ -45,13 +62,13 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
 
 <!-- UX-03: z-10 (antes z-[70]): por encima del hero, pero por debajo del
      header sticky (z-50) y su menú móvil, que esta tarjeta tapaba -->
-<div class="sb-card-root max-w-2xl mx-auto bg-white rounded-3xl ring-1 ring-black/5 shadow-2xl overflow-hidden lg:mt-10 relative z-10">
+<div data-float-avoid id="sb-root" class="sb-card-root max-w-2xl mx-auto lg:mx-0 lg:max-w-none lg:grid lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_auto] bg-white text-neutral-900 rounded-2xl shadow-float overflow-hidden relative z-10">
 
   <!-- PASO 1: CIUDAD -->
-  <div id="sb-step-city" class="p-5 sm:p-6 border-b border-neutral-100">
+  <div id="sb-step-city" class="px-4 py-3.5 sm:p-5 border-b border-neutral-100 lg:border-b-0 lg:border-r">
     <div class="sb-step-title">
       <span class="sb-step-num" aria-hidden="true">1</span>
-      {t.cityLabel}
+      <span class="sb-lbl-desk">{t.cityLabel}</span><span class="sb-lbl-mob">{m.city}</span>
     </div>
     <div class="grid grid-cols-2 gap-2" id="sb-cities">
       {ALL_CITIES.filter(city => city === "brussels" || city === "bruges").map(city => (
@@ -68,27 +85,32 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
     </div>
     <!-- Ciudades futuras: agrupadas, secundarias — no ocupan el mismo
          peso visual que las reservables (B09 Home Discovery UX) -->
-    <div class="mt-2 text-xs text-neutral-500 flex flex-wrap gap-x-1.5">
+    {/* B11: en ES no se anuncian ciudades futuras en la Home (sólo Bruselas y Brujas están activas) */}
+    {/* B11-BRAND-ENTITY-DEFENSE: ciudades futuras sin fecha no se anuncian en ningún idioma */}
+    {false && (
+    <div class="mt-1.5 sm:mt-2 text-xs text-neutral-500 flex flex-wrap gap-x-1.5">
       <span>{t.comingSoonLabel}</span>
       <span>{t.cities.antwerp}</span>
       <span aria-hidden="true">·</span>
       <span>{t.cities.leuven}</span>
     </div>
+    )}
   </div>
 
   <!-- PASO 2: IDIOMA -->
-  <div id="sb-step-lang" class="p-5 sm:p-6 border-b border-neutral-100">
+  <div id="sb-step-lang" class="px-4 py-3.5 sm:p-5">
     <div class="sb-step-title">
       <span class="sb-step-num" aria-hidden="true">2</span>
-      {t.langLabel}
+      <span class="sb-lbl-desk">{t.langLabel}</span><span class="sb-lbl-mob">{m.lang}</span>
     </div>
-    <div class="flex gap-2 flex-wrap" id="sb-langs">
+    <p id="sb-lang-resolved" class="sb-lang-resolved" role="status" hidden></p>
+    <div class="flex gap-x-2 gap-y-1.5 sm:gap-y-2 flex-wrap xl:flex-nowrap" id="sb-langs">
       {ALL_LANGS.map(code => (
         <button
           type="button"
           data-lang={code}
           aria-pressed={code === defaultLang ? "true" : "false"}
-          class="lang-btn sb-choice flex items-center gap-1.5 pl-2 pr-3 py-2 rounded-full text-sm font-semibold"
+          class="lang-btn sb-choice flex items-center gap-1.5 pl-2 pr-3 py-1.5 sm:py-2 rounded-full text-sm font-semibold"
         >
           <span class="text-xl" aria-hidden="true">{LANG_META[code].flag}</span>
           <span>{LANG_META[code].label}</span>
@@ -98,19 +120,19 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
   </div>
 
   <!-- PASO 3: TOURS (sin botón intermedio) -->
-  <div id="sb-step-tours" class="p-5 sm:p-6 bg-neutral-100/80 border-t border-neutral-200">
+  <div id="sb-step-tours" class="px-4 pt-3 pb-3.5 sm:p-5 bg-neutral-50 border-t border-neutral-200 lg:col-span-2">
     <div class="sb-step-title">
       <span class="sb-step-num" aria-hidden="true">3</span>
-      {t.toursLabel}
+      <span class="sb-lbl-desk">{t.toursLabel}</span><span class="sb-lbl-mob">{m.tours}</span>
     </div>
-    <div id="sb-results" class="flex flex-col gap-3">
+    <div id="sb-results" class="flex flex-col gap-1.5 sm:gap-2">
       <!-- inyectado por JS -->
     </div>
     <div id="sb-empty" class="hidden text-sm text-neutral-500 text-center py-4">
       {t.noTours}
     </div>
     <div id="sb-placeholder" class="text-sm text-neutral-500 text-center py-4 italic">
-      ↑ Selecciona un idioma para ver los tours
+      {PLACEHOLDER[lang] ?? PLACEHOLDER.es}
     </div>
   </div>
 
@@ -119,6 +141,7 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
 <script define:vars={{ tours, lang, defaultLang, TEXTS_JSON: JSON.stringify(TEXTS) }}>
 (function() {
   const t = JSON.parse(TEXTS_JSON)[lang] || JSON.parse(TEXTS_JSON).es;
+  const SHOW_ALL = { es: "Ver los {n} tours", en: "Show all {n} tours", it: "Mostra tutti i {n} tour", fr: "Voir les {n} visites", pt: "Ver os {n} tours" };
 
   const cityBtns   = document.querySelectorAll(".city-btn");
   const langBtns   = document.querySelectorAll(".lang-btn");
@@ -130,12 +153,94 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
   let selectedCity = "brussels";
   let selectedLang = defaultLang;
 
+  // B11-HOME-MOBILE-PROGRESSIVE — <1024 px: ciudad → idioma → tour, una decisión cada vez.
+  // Sin valores por defecto en móvil (el idioma de la Home no implica idioma del tour).
+  // Si una ciudad sólo tiene un idioma real, se resuelve solo y se dice claramente.
+  // Escritorio (≥1024): comportamiento anterior intacto (Bruselas + idioma de la Home).
+  const mq = window.matchMedia("(max-width: 1023.98px)");
+  const root = document.getElementById("sb-root");
+  const stepLang = document.getElementById("sb-step-lang");
+  const langChips = document.getElementById("sb-langs");
+  const resolvedEl = document.getElementById("sb-lang-resolved");
+  let langAuto = false;
+  const LANG_NAME = {
+    es: { es: "Español", en: "Inglés", it: "Italiano", fr: "Francés" },
+    en: { es: "Spanish", en: "English", it: "Italian", fr: "French" },
+    it: { es: "Spagnolo", en: "Inglese", it: "Italiano", fr: "Francese" },
+    fr: { es: "espagnol", en: "anglais", it: "italien", fr: "français" },
+    pt: { es: "Espanhol", en: "Inglês", it: "Italiano", fr: "Francês" },
+  };
+  const RESOLVED = {
+    es: "Idioma: {l} · es el único idioma disponible en {c}",
+    en: "Language: {l} · the only tour language available in {c}",
+    it: "Lingua: {l} · l'unica disponibile a {c}",
+    fr: "Langue : {l} · seule langue disponible à {c}",
+    pt: "Idioma: {l} · o único disponível em {c}",
+  };
+  // B11-HOME-TOUR-RESULTS-CRO: en móvil el paso 3 confirma lo elegido («Tours en Bruselas en español»)
+  // en vez de un «Elige tu tour» genérico. Etiqueta visible (no un encabezado SEO).
+  const CTX = {
+    es: { f: "Tours en {c} en {l}", l: { es: "español", en: "inglés", it: "italiano", fr: "francés" } },
+    en: { f: "Tours in {c} in {l}", l: { es: "Spanish", en: "English", it: "Italian", fr: "French" } },
+    it: { f: "Tour a {c} in {l}", l: { es: "spagnolo", en: "inglese", it: "italiano", fr: "francese" } },
+    fr: { f: "Visites à {c} en {l}", l: { es: "espagnol", en: "anglais", it: "italien", fr: "français" } },
+    pt: { f: "Tours em {c} em {l}", l: { es: "espanhol", en: "inglês", it: "italiano", fr: "francês" } },
+  };
+  const toursMobLabel = stepTours.querySelector(".sb-lbl-mob");
+  const toursMobDefault = toursMobLabel ? toursMobLabel.textContent : "";
+  function syncContext() {
+    if (!toursMobLabel) return;
+    const k = CTX[lang] || CTX.en;
+    const ok = selectedCity && selectedLang;
+    toursMobLabel.textContent = ok ? k.f.replace("{c}", t.cities[selectedCity] || selectedCity).replace("{l}", k.l[selectedLang] || selectedLang) : toursMobDefault;
+    stepTours.classList.toggle("sb-has-ctx", !!ok);
+  }
+  const show = (el, on) => { if (el) el.style.display = on ? "" : "none"; };
+  function syncStage() {
+    if (!mq.matches) {
+      root.removeAttribute("data-stage");
+      show(stepLang, true); show(stepTours, true); show(langChips, true);
+      resolvedEl.hidden = true;
+      return;
+    }
+    const stage = !selectedCity ? "city" : !selectedLang ? "lang" : "tours";
+    root.setAttribute("data-stage", stage);
+    show(stepLang, stage !== "city");
+    show(stepTours, stage === "tours");
+    const single = selectedCity && langsFor(selectedCity).length === 1;
+    show(langChips, !single);
+    if (single && selectedLang) {
+      resolvedEl.textContent = (RESOLVED[lang] || RESOLVED.en).replace("{l}", (LANG_NAME[lang] || LANG_NAME.en)[selectedLang] || selectedLang).replace("{c}", t.cities[selectedCity] || selectedCity);
+      resolvedEl.hidden = false;
+    } else resolvedEl.hidden = true;
+  }
+
+  // B11-HOME-CRO — idiomas de tour reales por ciudad (derivados del catálogo real): nunca se
+  // ofrece una combinación ciudad + idioma sin producto (p. ej. Brujas + inglés).
+  const langsFor = (city) => [...new Set((tours || []).filter(x => x.city === city).map(x => x.tourLang))];
+  const track = (name, params) => { try { window.BTAnalytics?.trackEvent(name, { content_language: lang, ...params }); } catch (e) {} };
+
+  function syncLangs() {
+    if (!selectedCity) { langBtns.forEach(b => b.setAttribute("aria-pressed", "false")); return; }
+    const avail = langsFor(selectedCity);
+    // Móvil: un idioma resuelto automáticamente (ciudad con un solo idioma) no cuenta como elección
+    // del visitante; si la nueva ciudad tiene varios idiomas, se vuelve a preguntar.
+    if (mq.matches && langAuto && avail.length > 1) selectedLang = null;
+    langAuto = false;
+    langBtns.forEach(b => { const ok = avail.includes(b.dataset.lang); b.style.display = ok ? "" : "none"; b.setAttribute("aria-hidden", ok ? "false" : "true"); b.tabIndex = ok ? 0 : -1; if (!ok) b.setAttribute("aria-pressed", "false"); });
+    // Selección inválida tras cambiar de ciudad → si sólo hay un idioma real, se elige; si no, se limpia.
+    if (selectedLang && !avail.includes(selectedLang)) selectedLang = avail.length === 1 ? avail[0] : null;
+    if (avail.length === 1) { selectedLang = avail[0]; langAuto = true; }
+    langBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === selectedLang ? "true" : "false"));
+  }
+
   // Orden: free primero
   const kindRank = k => k === "free" ? 0 : k === "special" ? 1 : 2;
 
   // scrollToResults=false en la renderización inicial: la Home no debe
   // desplazarse sola al cargar (FIX-01 F1); sólo tras una acción del usuario.
   function renderTours(scrollToResults = true) {
+    syncContext();
     results.innerHTML = "";
     empty.classList.add("hidden");
     placeholder.classList.add("hidden");
@@ -157,29 +262,34 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
     filtered.forEach(tour => {
       const card = document.createElement("a");
       card.href = tour.url;
-      card.className = "sb-tour-card group flex items-center gap-3 p-4 rounded-2xl border border-neutral-200 bg-white shadow-sm no-underline";
+      card.addEventListener("click", () => track("select_item", { item_list_name: "home_discovery", tour_url: tour.url, tour_city: tour.city, tour_language: tour.tourLang, tour_type: tour.kind }));
+      card.className = "sb-tour-card group flex items-center gap-3 px-4 py-2.5 lg:py-2 rounded-xl border border-neutral-200 bg-white no-underline";
 
       const kindLabel = t.kinds?.[tour.kind] || tour.kind;
       // Tipo de tour reconocible de un vistazo: free = amarillo de marca,
       // privado = negro de marca, especial = naranja
+      // B11: etiquetas informativas (no amarillo de acción): free = tinte navy, privado = navy, especial = contorno navy
       const kindColor = tour.kind === "free"
-        ? "bg-yellow-400 text-neutral-900"
+        ? "bg-[#eaf0f7] text-[#111827]"
         : tour.kind === "private"
-        ? "bg-neutral-900 text-white"
-        : "bg-orange-100 text-orange-900";
+        ? "bg-[#111827] text-white"
+        : "bg-white text-[#111827] ring-1 ring-inset ring-[#111827]/40";
 
       const priceText = tour.kind === "free"
         ? `<span class="text-green-700 font-bold">${t.free}</span>`
         : `<span class="font-bold text-neutral-900">${tour.price}</span>`;
 
       card.innerHTML = `
-        <div class="flex-1 min-w-0">
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1.5">
-            <span class="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md ${kindColor}">${kindLabel}</span>
-            <span class="text-xs text-neutral-600">${tour.duration}</span>
+        <!-- B10 2C.2 — móvil/tablet: jerarquía fija tipo → nombre →
+             duración · precio (mismo tamaño para "Pago libre" y precio
+             fijo). Mismo DOM; desde lg la fila de escritorio de 2B.1. -->
+        <div class="flex-1 min-w-0 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 lg:flex lg:items-center lg:gap-4">
+          <div class="contents lg:flex lg:flex-wrap lg:gap-x-2 lg:gap-y-1 lg:w-[8.5rem] lg:shrink-0 lg:flex-col lg:items-start">
+            <span class="col-span-2 row-start-1 justify-self-start mb-0.5 lg:mb-0 whitespace-nowrap text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md ${kindColor}">${kindLabel}</span>
+            <span class="col-start-1 row-start-3 lg:mt-0 whitespace-nowrap text-[13px] lg:text-xs text-neutral-600">${tour.duration}</span>
           </div>
-          <div class="font-bold text-neutral-900 text-[15px] leading-snug">${tour.name}</div>
-          <div class="mt-1.5 text-sm">${priceText}</div>
+          <div class="col-span-2 row-start-2 font-bold text-neutral-900 text-[15px] leading-snug lg:flex-1 lg:min-w-0">${tour.name}</div>
+          <div class="col-start-2 row-start-3 text-[13px] max-lg:[&>span]:font-semibold min-[360px]:max-lg:before:content-['·'] min-[360px]:max-lg:before:mr-2 min-[360px]:max-lg:before:text-neutral-400 max-[359px]:col-span-2 max-[359px]:col-start-1 max-[359px]:row-start-4 lg:mt-0 lg:text-sm lg:leading-6 lg:text-right lg:shrink-0">${priceText}</div>
         </div>
         <span class="sb-tour-go flex-shrink-0 w-10 h-10 rounded-full bg-yellow-400 text-neutral-900 flex items-center justify-center" aria-hidden="true">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -189,11 +299,31 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
       `;
 
       results.appendChild(card);
+      // B11-VISUAL-CRO-POLISH: en móvil se ven las 3 primeras; el resto, tras «Ver todos»
+      // (sólo presentación: los enlaces del servidor en «Nuestros tours» no cambian).
+      if (results.children.length > 3) card.classList.add("sb-extra");
     });
+
+    results.classList.remove("sb-expanded");
+    if (filtered.length > 3) {
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "sb-more";
+      more.textContent = (SHOW_ALL[lang] || SHOW_ALL.en).replace("{n}", String(filtered.length));
+      more.addEventListener("click", () => { results.classList.add("sb-expanded"); more.remove(); results.querySelector(".sb-extra")?.focus(); });
+      results.appendChild(more);
+    }
 
     // Scroll suave a los tours
     if (scrollToResults) {
       setTimeout(() => {
+        // Móvil: si el primer tour queda bajo el pliegue, se lleva el buscador completo bajo la
+        // cabecera fija (ciudad e idioma elegidos siguen a la vista; nada queda tapado por la cabecera).
+        if (mq.matches) {
+          const first = results.querySelector(".sb-tour-card");
+          if (first && first.getBoundingClientRect().top > innerHeight - 96) root.scrollIntoView({ behavior: (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), block: "start" });
+          return;
+        }
         stepTours.scrollIntoView({ behavior: (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), block: "nearest" });
       }, 100);
     }
@@ -207,7 +337,10 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
       cityBtns.forEach(b => b.setAttribute("aria-pressed", "false"));
       btn.setAttribute("aria-pressed", "true");
 
-      renderTours();
+      syncLangs();
+      syncStage();
+      track("home_discovery_filter", { filter: "city", value: selectedCity });
+      renderTours(!!selectedLang);
 
       // Scroll al selector de idioma
       document.getElementById("sb-step-lang")?.scrollIntoView({ behavior: (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), block: "nearest" });
@@ -222,12 +355,31 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
       langBtns.forEach(b => b.setAttribute("aria-pressed", "false"));
       btn.setAttribute("aria-pressed", "true");
 
+      langAuto = false;
+      syncStage();
+      track("home_discovery_filter", { filter: "tour_language", value: selectedLang });
       renderTours();
     });
   });
 
-  // Init — si ya hay idioma preseleccionado renderizar
+  // Init — idiomas válidos de la ciudad por defecto; si ya hay idioma preseleccionado, renderizar
+  // Móvil: estado inicial sin ciudad ni idioma (sólo el paso 1 visible).
+  if (mq.matches) { selectedCity = null; selectedLang = null; cityBtns.forEach(b => b.setAttribute("aria-pressed", "false")); }
+  syncLangs();
+  syncStage();
   if (selectedLang) renderTours(false);
+  // Cambio de ancho (giro de tablet, ventana): en escritorio se muestran todos los pasos; si aún no
+  // había ciudad, se recupera el estado de escritorio (Bruselas + idioma de la Home).
+  mq.addEventListener("change", () => {
+    if (!mq.matches && !selectedCity) {
+      selectedCity = "brussels";
+      cityBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.city === "brussels" ? "true" : "false"));
+      selectedLang = defaultLang;
+      syncLangs();
+    }
+    syncStage();
+    renderTours(false);
+  });
 })();
 </script>
 
@@ -237,12 +389,46 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.625rem;
     font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: #404040;
+  }
+  /* B10 2C.1 — móvil/tablet (<1024): la tarjeta se parte en dos bloques
+     (1 ciudad + 2 idioma | 3 tours) para que el borde inferior del primer
+     pantallazo caiga en el inicio de un bloque nuevo y no en mitad de
+     una tarjeta continua. Escritorio sin cambios. */
+  @media (max-width: 1023px) {
+    .sb-step-title {
+      margin-bottom: 0.5rem;
+    }
+    .sb-card-root {
+      background: transparent;
+      box-shadow: none;
+      border-radius: 0;
+      overflow: visible;
+    }
+    #sb-step-city,
+    #sb-step-lang {
+      background: #fff;
+    }
+    #sb-step-city {
+      position: relative;
+      z-index: 1;
+      border-radius: 1rem 1rem 0 0;
+    }
+    #sb-step-lang {
+      border-radius: 0 0 1rem 1rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+    #sb-step-tours {
+      margin-top: 0.875rem;
+      border-top: 0;
+      border-radius: 1rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
   }
   .sb-step-num {
     display: inline-flex;
@@ -286,19 +472,90 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
   .sb-choice[aria-pressed="true"] .sb-check {
     display: block;
   }
+  /* B10 2A — foco unificado (borde oscuro + halo amarillo): el contorno
+     amarillo solo sobre blanco no llegaba a 3:1 */
   .sb-choice:focus-visible,
   :global(.sb-tour-card:focus-visible) {
-    outline: 3px solid #facc15;
+    outline: 2px solid #0a0a0a;
     outline-offset: 2px;
+    box-shadow: 0 0 0 5px #facc15;
   }
   :global(.sb-tour-card) {
     transition: border-color .15s, box-shadow .15s, transform .15s;
   }
   :global(.sb-tour-card:hover) {
-    border-color: #facc15;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, .08);
+    border-color: #0a0a0a;
   }
   :global(.sb-tour-card:active) {
     transform: scale(.99);
+  }
+
+  /* B11-VISUAL-CRO-POLISH — modo compacto en móvil (<640 px). Escritorio sin cambios.
+     Mismos controles, mismos valores por defecto y misma lógica; sólo menos altura
+     para que la foto del hero vuelva a verse. Los números de paso eran decorativos
+     (aria-hidden) y se retiran en móvil. */
+  @media (max-width: 639.98px) {
+    .sb-step-num { display: none; }
+    .sb-step-title { margin-bottom: 0.375rem; font-size: 0.6875rem; letter-spacing: 0.06em; }
+    #sb-step-city { padding: 0.75rem 0.75rem 0.25rem !important; }
+    #sb-step-lang { padding: 0.5rem 0.75rem 0.75rem !important; }
+    #sb-step-tours { padding: 0.75rem !important; margin-top: 0.625rem; }
+    #sb-cities .city-btn { padding: 0.5rem 0.875rem; min-height: 2.75rem; border-radius: 9999px; }
+    #sb-langs { gap: 0.375rem; }
+    #sb-langs .lang-btn { padding: 0.375rem 0.625rem 0.375rem 0.5rem; min-height: 2.5rem; }
+    #sb-langs .lang-btn .text-xl { font-size: 1rem; line-height: 1; }
+  }
+  /* B11-HOME-MOBILE-PROGRESSIVE: títulos de escritorio / móvil */
+  .sb-lbl-mob { display: none; }
+  @media (max-width: 1023.98px) {
+    .sb-lbl-desk { display: none; }
+    .sb-lbl-mob { display: inline; }
+    /* sólo la ciudad: tarjeta completa con sus esquinas y sombra */
+    #sb-root[data-stage="city"] #sb-step-city {
+      border-radius: 1rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+    #sb-root[data-stage] #sb-step-lang,
+    #sb-root[data-stage] #sb-step-tours { animation: sb-reveal .18s ease-out; }
+  }
+  @media (max-width: 1023.98px) and (prefers-reduced-motion: reduce) {
+    #sb-root[data-stage] #sb-step-lang,
+    #sb-root[data-stage] #sb-step-tours { animation: none; }
+  }
+  #sb-root { scroll-margin-top: 80px; }
+  @keyframes sb-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .sb-lang-resolved {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+    background: #eaf0f7;
+    border: 1px solid #d6e0ec;
+    color: #111827;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .sb-lang-resolved[hidden] { display: none; }
+  @media (max-width: 1023.98px) {
+    #sb-step-tours.sb-has-ctx .sb-step-title {
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 0.9375rem;
+      color: #111827;
+    }
+  }
+  /* Primeras 3 tarjetas en móvil/tablet; el resto tras «Ver los N tours» */
+  @media (max-width: 1023.98px) {
+    :global(#sb-results:not(.sb-expanded) .sb-extra) { display: none !important; }
+  }
+  :global(.sb-more) {
+    display: none;
+  }
+  @media (max-width: 1023.98px) {
+    :global(.sb-more) {
+      display: block; width: 100%; min-height: 2.75rem; margin-top: 0.25rem;
+      border: 1.5px solid #111827; border-radius: 0.75rem; background: #fff;
+      color: #111827; font-weight: 600; font-size: 0.875rem;
+    }
+    :global(.sb-more:focus-visible) { outline: 2px solid #0a0a0a; outline-offset: 2px; box-shadow: 0 0 0 5px #facc15; }
   }
 </style>

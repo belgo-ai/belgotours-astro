@@ -30,6 +30,9 @@ export const GET: APIRoute = async () => {
   }));
 
   const urls = [
+    // RAÍZ — selector de idioma (x-default), B11 T-1
+    { loc: `${base}/`, priority: "0.5", changefreq: "monthly" },
+
     // HOME — máxima prioridad
     { loc: `${base}/es/`, priority: "1.0", changefreq: "weekly" },
     { loc: `${base}/en/`, priority: "1.0", changefreq: "weekly" },
@@ -50,6 +53,13 @@ export const GET: APIRoute = async () => {
     { loc: `${base}/en/blog/`, priority: "0.7", changefreq: "weekly" },
     { loc: `${base}/en/blog/things-to-do-in-brussels`, priority: "0.7", changefreq: "monthly" },
     { loc: `${base}/en/blog/free-walking-tour-brussels-guide`, priority: "0.8", changefreq: "monthly" },
+
+    // ENTIDAD (B11-BRAND-ENTITY-DEFENSE) — About en los 5 idiomas (familia hreflang)
+    { loc: `${base}/es/sobre-belgotours`, priority: "0.5", changefreq: "monthly" },
+    { loc: `${base}/en/about-belgotours`, priority: "0.5", changefreq: "monthly" },
+    { loc: `${base}/it/chi-siamo-belgotours`, priority: "0.5", changefreq: "monthly" },
+    { loc: `${base}/fr/a-propos-belgotours`, priority: "0.5", changefreq: "monthly" },
+    { loc: `${base}/pt/sobre-a-belgotours`, priority: "0.5", changefreq: "monthly" },
 
     // B2B
     { loc: `${base}/es/b2b-collaboration-belgium`, priority: "0.5", changefreq: "monthly" },

@@ -29,28 +29,33 @@ const canonical = `https://belgotours.com/${safeLang}/blog/`;
 const articles: Record<string, {slug: string; title: string; excerpt: string; date: string; image: string}[]> = {
   es: [
     { slug: "que-ver-en-bruselas", title: "Qué ver en Bruselas: los lugares imprescindibles", excerpt: "Descubre los monumentos, barrios y rincones que no puedes perderte en tu visita a la capital belga.", date: "2026-04-01", image: "/images/hero/bruselas-hero.webp" },
-    { slug: "free-tour-bruselas-guia-completa", title: "Free Tour Bruselas: guía completa para reservar", excerpt: "Todo lo que necesitas saber antes de hacer un free tour en Bruselas: cómo funciona, qué incluye y cómo reservar.", date: "2026-04-10", image: "/images/hero/bruselas-hero.webp" },
+    { slug: "free-tour-bruselas-guia-completa", title: "Cómo funciona un free tour en Bruselas: propinas y consejos", excerpt: "Todo lo que necesitas saber antes de hacer un free tour en Bruselas: cómo funciona, qué incluye y cómo reservar.", date: "2026-04-10", image: "/images/hero/bruselas-hero.webp" },
     { slug: "que-ver-en-brujas-en-un-dia", title: "Qué ver en Brujas en un día: itinerario completo", excerpt: "Si solo tienes un día en Brujas, este itinerario te ayudará a aprovechar cada momento en la ciudad medieval más bonita de Europa.", date: "2026-04-15", image: "/images/hero/bruselas-hero.webp" },
   ],
   en: [
     { slug: "things-to-do-in-brussels", title: "Things to do in Brussels: the ultimate guide", excerpt: "Discover the monuments, neighbourhoods and hidden corners you cannot miss on your visit to the Belgian capital.", date: "2026-04-01", image: "/images/hero/bruselas-hero.webp" },
-    { slug: "free-walking-tour-brussels-guide", title: "Free Walking Tour Brussels: complete guide", excerpt: "Everything you need to know before joining a free tour in Brussels: how it works, what's included and how to book.", date: "2026-04-10", image: "/images/hero/bruselas-hero.webp" },
+    { slug: "free-walking-tour-brussels-guide", title: "How Free Walking Tours in Brussels Work: Tipping & Practical Advice", excerpt: "Everything you need to know before joining a free tour in Brussels: how it works, what's included and how to book.", date: "2026-04-10", image: "/images/hero/bruselas-hero.webp" },
   ],
   it: [
-    { slug: "cosa-vedere-a-bruxelles", title: "Cosa vedere a Bruxelles: i luoghi imperdibili", excerpt: "Scopri i monumenti, i quartieri e gli angoli nascosti da non perdere durante la tua visita alla capitale belga.", date: "2026-04-01", image: "/images/hero/bruselas-hero.webp" },
   ],
   fr: [
-    { slug: "que-voir-a-bruxelles", title: "Que voir à Bruxelles: les incontournables", excerpt: "Découvrez les monuments, quartiers et recoins cachés à ne pas manquer lors de votre visite de la capitale belge.", date: "2026-04-01", image: "/images/hero/bruselas-hero.webp" },
   ],
   pt: [
-    { slug: "o-que-ver-em-bruxelas", title: "O que ver em Bruxelas: os lugares imperdíveis", excerpt: "Descubra os monumentos, bairros e cantos escondidos que não pode perder na sua visita à capital belga.", date: "2026-04-01", image: "/images/hero/bruselas-hero.webp" },
   ],
 };
 
-const posts = articles[safeLang] || articles.es;
+// B11-TECH-HYGIENE: los índices IT/FR/PT no tienen artículos reales (antes enlazaban a artículos
+// fantasma que devolvían 302). Se muestran vacíos con un aviso honesto, noindex,follow, y fuera del sitemap.
+const posts = articles[safeLang] ?? [];
+const hasPosts = posts.length > 0;
+const EMPTY: Record<string, string> = {
+  it: "Per ora i nostri articoli sono in spagnolo e in inglese.",
+  fr: "Pour l’instant, nos articles sont en espagnol et en anglais.",
+  pt: "Por enquanto, os nossos artigos estão em espanhol e em inglês.",
+};
 ---
 
-<Layout title={seo.title} description={seo.description} canonical={canonical}>
+<Layout title={seo.title} description={seo.description} canonical={canonical} noindex={!hasPosts}>
   <Header slot="header" lang={safeLang} />
 
   <section class="max-w-5xl mx-auto px-4 py-16">
@@ -69,6 +74,13 @@ const posts = articles[safeLang] || articles.es;
        'Guias, roteiros e dicas para visitar Bruxelas e Bruges'}
     </p>
 
+    {!hasPosts && (
+      <p class="text-neutral-700">
+        {EMPTY[safeLang]}{" "}
+        <a href="/es/blog/" class="font-semibold underline decoration-yellow-400 underline-offset-4">Blog (ES)</a> ·
+        <a href="/en/blog/" class="font-semibold underline decoration-yellow-400 underline-offset-4">Blog (EN)</a>
+      </p>
+    )}
     <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
       {posts.map(post => (
         <a href={`/${safeLang}/blog/${post.slug}`}

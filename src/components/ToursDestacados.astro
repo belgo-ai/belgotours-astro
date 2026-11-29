@@ -267,7 +267,7 @@ const toursData = {
    // FREE TOUR BRUSELAS EN INGLÉS
    {
      id: 1,
-     titulo: "Free Tour Essencial de Bruxelas",
+     titulo: "Free Tour de Bruxelas em inglês",
      descripcion: "Descubra os segredos de Bruxelas com guias locais especialistas. Grand Place, Manneken Pis e muito mais.",
      precio: 0,
      moneda: "€",
@@ -281,10 +281,26 @@ const toursData = {
      categoria: "free-tour",
      slug: "free-tour-brussels"
    },
+   // B11-BRAND-ENTITY-DEFENSE: FREE TOUR BRUSELAS EN ITALIANO (producto real IT; faltaba en la Home PT)
+   {
+     id: 12,
+     titulo: "Free Tour de Bruxelas em italiano",
+     descripcion: "Descubra os segredos de Bruxelas com guias locais especialistas. Grand Place, Manneken Pis e muito mais.",
+     precio: 0,
+     moneda: "€",
+     tipoPrecio: "Preço livre",
+     duracion: "2 h 15 min",
+     idiomas: ["🇮🇹 Italiano"],
+     rating: 0,
+     reviews: 0,
+     imagen: "/images/ToursDestacados/free-tour-italiano-bruxelles-belgotours.webp",
+     categoria: "free-tour",
+     slug: "free-tour-bruxelles"
+   },
    // FREE TOUR BRUSELAS EN ESPAÑOL
    {
      id: 2,
-     titulo: "Free Tour Bruselas em Espanhol",
+     titulo: "Free Tour de Bruxelas em espanhol",
      descripcion: "Descubra os segredos de Bruxelas com guias locais especialistas. Grand Place, Manneken Pis e muito mais.",
      precio: 0,
      moneda: "€",
@@ -301,7 +317,7 @@ const toursData = {
    // TOUR CHOCOLATE EN ESPAÑOL
    {
      id: 3,
-     titulo: "Tour do Chocolate em Espanhol",
+     titulo: "Tour de Chocolate e Cerveja em espanhol",
      descripcion: "Rota gastronómica pelas melhores chocolatarias de Bruxelas. Degustações incluídas.",
      precio: 45,
      moneda: "€",
@@ -318,7 +334,7 @@ const toursData = {
    // FREE TOUR BRUJAS EN ESPAÑOL
    {
      id: 4,
-     titulo: "Free Tour Mágico de Bruges",
+     titulo: "Free Tour de Bruges em espanhol",
      descripcion: "Explore a Veneza do Norte com seus canais medievais e arquitetura impressionante.",
      precio: 0,
      moneda: "€",
@@ -394,120 +410,135 @@ const sectionTexts = {
   es: {
     title: "Nuestros <span class='text-blue-600'>Tours</span>",
     subtitle:
-      "Descubre las experiencias mejor valoradas por miles de viajeros. <span class='font-semibold text-blue-600'>Reserva ahora, paga después.</span>",
+      "BelgoTours organiza y guía free tours y tours privados en Bruselas y Brujas. Si es tu primera visita a Bruselas, empieza por el <a href='/es/tours/free-tour-bruselas' class='font-semibold underline decoration-yellow-400 underline-offset-4'>free tour del centro histórico</a>. <a href='/es/sobre-belgotours' class='font-semibold underline decoration-yellow-400 underline-offset-4'>Conoce BelgoTours</a>",
     filters: {
-      all: "Todos los Tours",
-      free: "Pago libre",
-      private: "Tours Privados",
-      special: "Tours Especiales",
+      all: "Todos",
+      free: "Free tours",
+      private: "Privados",
+      special: "Especiales",
+      group: "Filtrar tours por tipo",
     },
     tourDetails: {
       reviews: "reseñas",
       free: "Pago libre",
       book: "Reservar",
+      // B11: el tour privado es una solicitud de presupuesto, no una reserva
+      request: "Solicitar",
       perGroup: "por grupo",
       perPerson: "por persona",
     },
     cta: {
       button: "Ver Todos los Tours Disponibles",
       features:
-        "Confirmación instantánea • Cancelación gratuita • Grupos reducidos",
+        "Free tours: confirmación inmediata y cancelación gratuita",
     },
   },
 
   en: {
     title: "Our <span class='text-blue-600'>Tours</span>",
     subtitle:
-      "Discover the best-rated experiences by thousands of travelers. <span class='font-semibold text-blue-600'>Book now, pay later.</span>",
+      "BelgoTours runs and guides free and private walking tours in Brussels. If it's your first visit, start with the <a href='/en/tours/free-tour-brussels' class='font-semibold underline decoration-yellow-400 underline-offset-4'>free walking tour of the historic centre</a>.",
     filters: {
-      all: "All Tours",
-      free: "Tip-based",
-      private: "Private Tours",
-      special: "Special Tours",
+      all: "All",
+      free: "Free tours",
+      private: "Private",
+      special: "Special",
+      group: "Filter tours by type",
     },
     tourDetails: {
       reviews: "reviews",
       free: "Tip-based",
       book: "Book Now",
+      // B11: private tour = request for a quote, not a booking
+      request: "Request",
       perGroup: "per group",
       perPerson: "per person",
     },
     cta: {
       button: "View All Available Tours",
       features:
-        "Instant confirmation • Free cancellation • Small groups",
+        "Free tours: instant confirmation and free cancellation",
     },
   },
 
   it: {
     title: "I Nostri <span class='text-blue-600'>Tour</span>",
     subtitle:
-      "Scopri le esperienze meglio valutate da migliaia di viaggiatori. <span class='font-semibold text-blue-600'>Prenota ora, paga dopo.</span>",
+      "BelgoTours organizza e guida free tour e tour privati a Bruxelles in italiano. Se è la tua prima visita, inizia dal <a href='/it/tours/free-tour-bruxelles' class='font-semibold underline decoration-yellow-400 underline-offset-4'>free tour del centro storico</a>.",
     filters: {
-      all: "Tutti i Tour",
-      free: "Offerta libera",
-      private: "Tour Privati",
-      special: "Tour Speciali",
+      all: "Tutti",
+      free: "Free tour",
+      private: "Privati",
+      special: "Speciali",
+      group: "Filtra i tour per tipo",
     },
     tourDetails: {
       reviews: "recensioni",
       free: "Offerta libera",
       book: "Prenota",
+      // B11: tour privato = richiesta di preventivo, non una prenotazione
+      request: "Richiedi",
       perGroup: "per gruppo",
       perPerson: "a persona",
     },
     cta: {
       button: "Vedi Tutti i Tour Disponibili",
       features:
-        "Conferma immediata • Cancellazione gratuita • Gruppi piccoli",
+        "Free tour: conferma immediata e cancellazione gratuita",
     },
   },
 
   fr: {
     title: "Nos <span class='text-blue-600'>Tours</span>",
     subtitle:
-      "Découvrez les expériences les mieux notées par des milliers de voyageurs. <span class='font-semibold text-blue-600'>Réservez maintenant, payez plus tard.</span>",
+      "BelgoTours organise et guide des visites à pied à Bruxelles. En français, nous proposons la <a href='/fr/tours/tour-prive-bruxelles' class='font-semibold underline decoration-yellow-400 underline-offset-4'>visite privée de Bruxelles</a> ; nos free tours se font en espagnol, en anglais et en italien.",
     filters: {
-      all: "Tous les Tours",
-      free: "Participation libre",
-      private: "Tours Privés",
-      special: "Tours Spéciaux",
+      all: "Tous",
+      free: "Free tours",
+      private: "Privés",
+      special: "Spéciaux",
+      group: "Filtrer les tours par type",
     },
     tourDetails: {
       reviews: "avis",
       free: "Participation libre",
       book: "Réserver",
+      // B11: visite privée = demande de devis, pas une réservation
+      request: "Demander",
       perGroup: "par groupe",
       perPerson: "par personne",
     },
     cta: {
       button: "Voir Tous les Tours Disponibles",
       features:
-        "Confirmation instantanée • Annulation gratuite • Petits groupes",
+        "Visite privée : demande gratuite et sans engagement • Free tours : annulation gratuite",
     },
   },
 
   pt: {
     title: "Nossos <span class='text-blue-600'>Tours</span>",
     subtitle:
-      "Descubra as experiências mais bem avaliadas por milhares de viajantes. <span class='font-semibold text-blue-600'>Reserve agora, pague depois.</span>",
+      "A BelgoTours organiza e guia passeios a pé em Bruxelas e Bruges. Não temos tours em português: os tours são em espanhol, inglês e italiano. Escolha o idioma em que você se sente mais à vontade.",
     filters: {
-      all: "Todos os Tours",
-      free: "Contribuição livre",
-      private: "Tours Privados",
-      special: "Tours Especiais",
+      all: "Todos",
+      free: "Free tours",
+      private: "Privados",
+      special: "Especiais",
+      group: "Filtrar tours por tipo",
     },
     tourDetails: {
       reviews: "avaliações",
       free: "Contribuição livre",
       book: "Reservar",
+      // B11: tour privado = pedido de orçamento, não uma reserva
+      request: "Solicitar",
       perGroup: "por grupo",
       perPerson: "por pessoa",
     },
     cta: {
       button: "Ver Todos os Tours Disponíveis",
       features:
-        "Confirmação instantânea • Cancelamento gratuito • Grupos pequenos",
+        "Free tours: confirmação imediata e cancelamento gratuito",
     },
   },
 };
@@ -577,6 +608,28 @@ if (safeLang !== 'pt') {
   });
 }
 const texts = sectionTexts[safeLang];
+// B11 (propietario, 2026-11-29): «Más popular», «Recomendado», «Nuevo», «Exclusivo»… son afirmaciones
+// sin una regla de datos que las respalde → no se muestran. Sólo quedan etiquetas informativas
+// (p. ej. «Gastronomía», «Privado»), en estilo neutro (blanco + texto oscuro), nunca amarillo de acción.
+const CLAIM_BADGES = new Set([
+  "MÁS POPULAR", "MOST POPULAR", "POPOLARE", "POPULAR", "POPULAIRE", "MAIS POPULAR",
+  "RECOMENDADO", "RECOMMENDED", "CONSIGLIATO", "RECOMMANDÉ",
+  "NUEVO", "NEW", "NUOVO", "NOUVEAU", "NOVO",
+  "EXCLUSIVO", "EXCLUSIVE", "ESCLUSIVO", "EXCLUSIF",
+]);
+// B11-HOME-TOUR-RESULTS-CRO: sólo categorías con productos reales (nunca un chip que lleva a cero);
+// si queda una sola categoría, la fila de filtros no aporta nada y no se muestra.
+const catCount: Record<string, number> = {};
+toursDestacados.forEach((t: any) => { catCount[t.categoria] = (catCount[t.categoria] || 0) + 1; });
+const FILTER_CATS = [["free-tour", "free"], ["tour-privado", "private"], ["tour-especial", "special"]].filter(([c]) => catCount[c] > 0);
+const showFilters = FILTER_CATS.length > 1;
+
+// B11: CTA según el modelo comercial (privado = solicitud; resto = reserva).
+// Sólo ES define `request`; los demás idiomas conservan su texto actual.
+const ctaLabel = (tour: any) =>
+  tour.categoria === "tour-privado" && (texts.tourDetails as any).request
+    ? (texts.tourDetails as any).request
+    : texts.tourDetails.book;
 
 // Función para determinar el texto del precio
 const getPriceType = (tour: any) => {
@@ -593,6 +646,8 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
     // Determinar el idioma del tour basado en los idiomas disponibles
      if (tourIdiomas.includes("🇪🇸 Español")) return `/es/tours/${tourSlug}`;
     if (tourIdiomas.includes("🇬🇧 English")) return `/en/tours/${tourSlug}`;
+    // B11-BRAND-ENTITY-DEFENSE: tour en italiano → su ficha IT real (nunca una URL /pt/tours/ fantasma)
+    if (tourIdiomas.includes("🇮🇹 Italiano")) return `/it/tours/${tourSlug}`;
   }
   // Para otros idiomas, usar el idioma actual
   return `/${lang}/tours/${tourSlug}`;
@@ -600,51 +655,45 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
 ---
 
 <!-- SECCIÓN TOURS DESTACADOS -->
-<section id="tours" class="py-20 bg-neutral-50">
+<section id="tours" class="bt-section bt-tint">
   <div class="container mx-auto px-4 max-w-7xl">    
     <!-- Header de la sección -->
-    <header class="text-center mb-14">
+    <header class="text-center mb-8 md:mb-10">
       <!-- Gate 22D §24 — heading íntegro en negro/neutral-dark, sin
            palabra parcial en amarillo (antes: "Tours" en
            text-yellow-400 dentro del span ya existente en el copy).
            Mismo copy/HTML, sólo se neutraliza el color del span para
            que herede el mismo tono que el resto del H2. -->
       <h2
-  class="text-3xl md:text-4xl font-extrabold tracking-tight text-neutral-900 mb-4"
+  class="bt-h2 mb-3"
   set:html={texts.title.replace("text-blue-600", "text-neutral-900")}
 ></h2>
       <p
-  class="text-neutral-600 max-w-2xl mx-auto text-lg"
+  class="bt-lead max-w-2xl mx-auto"
   set:html={texts.subtitle.replace("text-blue-600", "text-yellow-700")}
 ></p>
 
     </header>
-    <!-- Filtros de categorías -->
-   <div class="flex flex-wrap justify-center gap-3 mb-12" data-filters>
-   <button data-filter="all"
-    class="filter-btn px-5 py-2.5 rounded-full bg-neutral-900 text-white text-sm font-semibold">
+    <!-- Filtros de categorías — B11-HOME-TOUR-RESULTS-CRO: una sola fila (deslizable en móvil),
+         categorías de producto (no modelo de pago) y sólo las que tienen tours reales -->
+   {showFilters && (
+   <div class="bt-filter-row flex flex-nowrap md:flex-wrap md:justify-center gap-2 mb-5 md:mb-8 overflow-x-auto md:overflow-visible -mx-4 px-4 md:mx-0 md:px-0 py-1 md:py-0 scrollbar-hide" data-filters role="group" aria-label={(texts.filters as any).group}>
+   <button type="button" data-filter="all" aria-pressed="true"
+    class="filter-btn bt-focus shrink-0 min-h-[44px] px-4 md:px-5 py-2 md:py-2.5 rounded-full bg-neutral-900 text-white text-sm font-semibold">
     {texts.filters.all}
    </button>
-
-   <button data-filter="free-tour"
-    class="filter-btn px-5 py-2.5 rounded-full bg-white border border-neutral-300 text-neutral-700 text-sm">
-    {texts.filters.free}
+   {FILTER_CATS.map(([cat, key]) => (
+   <button type="button" data-filter={cat} aria-pressed="false"
+    class="filter-btn bt-focus shrink-0 min-h-[44px] px-4 md:px-5 py-2 md:py-2.5 rounded-full bg-white border border-neutral-300 text-neutral-700 text-sm">
+    {(texts.filters as any)[key]}
    </button>
-
-   <button data-filter="tour-privado"
-    class="filter-btn px-5 py-2.5 rounded-full bg-white border border-neutral-300 text-neutral-700 text-sm">
-    {texts.filters.private}
-   </button>
-
-   <button data-filter="tour-especial"
-    class="filter-btn px-5 py-2.5 rounded-full bg-white border border-neutral-300 text-neutral-700 text-sm">
-    {texts.filters.special}
-   </button>
+   ))}
   </div>
+   )}
 
               <!-- Grid de Tours -->
 <div class="
-  flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory
+  flex gap-4 md:gap-6 overflow-x-auto pb-4 snap-x snap-mandatory
   md:grid md:grid-cols-2 md:overflow-visible md:pb-0
   lg:grid-cols-3
   -mx-4 px-4 md:mx-0 md:px-0
@@ -653,7 +702,7 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
   {toursDestacados.map((tour) => (
  <article
   data-category={tour.categoria}
-  class="relative bg-white rounded-3xl border border-neutral-200 shadow-sm hover:shadow-xl transition-all duration-300 group tour-card flex flex-col overflow-hidden
+  class="relative bg-white rounded-2xl ring-1 ring-black/5 hover:shadow-card transition-shadow duration-200 group tour-card flex flex-col overflow-hidden
          flex-shrink-0 w-[80vw] md:w-auto snap-start"
 >
       <!-- Gate 22D — tarjeta completa clicable (CRO): capa "stretched
@@ -667,22 +716,22 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
            aparte del propio link. -->
       <a
         href={getTourUrl(tour.slug, lang, tour.idiomas)}
-        aria-label={`${tour.titulo} — ${texts.tourDetails.book}`}
-        class="absolute inset-0 z-10 rounded-3xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-400 focus-visible:outline-offset-2"
+        aria-label={`${tour.titulo} — ${ctaLabel(tour)}`}
+        class="bt-focus absolute inset-0 z-10 rounded-2xl"
       ></a>
 
 
       <!-- Badge -->
-      {tour.badge && (
-        <div class="absolute top-4 left-4 z-10 pointer-events-none">
-          <span class="px-3 py-1 text-xs font-bold rounded-full bg-yellow-400 text-black">
+      {tour.badge && !CLAIM_BADGES.has(tour.badge) && (
+        <div class="absolute top-3 left-3 z-10 pointer-events-none">
+          <span class="px-2.5 py-1 text-xs font-bold rounded-md bg-white text-neutral-900 shadow-sm">
             {tour.badge}
           </span>
         </div>
       )}
 
       <!-- Imagen -->
-      <div class="relative h-52 overflow-hidden">
+      <div class="relative aspect-[16/10] overflow-hidden bg-neutral-100">
         {tour.imagen ? (
           <>
             <img
@@ -694,9 +743,8 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
               height={IMAGE_DIMENSIONS[tour.imagen]?.h || tour.imagenHeight || undefined}
               loading="lazy"
               decoding="async"
-              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
-            <div class="absolute inset-0 bg-black/10"></div>
           </>
         ) : (
           // B09 Gate 15 — tour recién descubierto desde Strapi sin
@@ -712,7 +760,7 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
       </div>
 
       <!-- Contenido -->
-      <div class="p-6 flex flex-col flex-1">
+      <div class="p-5 flex flex-col flex-1">
 
 
 
@@ -721,8 +769,8 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
           const real = realRatings[tour.slug];
           if (!real) return null;
           return (
-            <div class="flex items-center gap-1.5 mb-3 text-sm">
-              <span class="text-yellow-400">★</span>
+            <div class="flex items-center gap-1.5 mb-2 text-sm">
+              <span class="text-yellow-500" aria-hidden="true">★</span>
               <span class="font-semibold text-neutral-800">{real.rating.toFixed(1)}</span>
               <span class="text-neutral-500">({real.total} {texts.tourDetails.reviews})</span>
             </div>
@@ -730,15 +778,15 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
         })()}
 
         <!-- Título y Descripción -->
-        <h3 class="text-xl font-bold text-neutral-900 mb-2 line-clamp-2">
+        <h3 class="text-lg font-bold leading-snug text-neutral-900 mb-1.5 line-clamp-2">
           {tour.titulo}
         </h3>
-        <p class="text-gray-600 text-sm mb-4 line-clamp-2">
+        <p class="text-neutral-600 text-sm mb-3 line-clamp-2">
           {tour.descripcion}
         </p>
 
         <!-- Detalles -->
-        <div class="flex flex-wrap gap-4 mb-4 text-sm text-gray-500">
+        <div class="flex flex-wrap gap-x-4 gap-y-1 mb-4 text-sm text-neutral-600">
           <div class="flex items-center gap-1">
             <Icon name="clock" size={14} />
             <span>{tour.duracion}</span>
@@ -747,7 +795,7 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
             <Icon name="globe" size={14} />
             <span>{tour.idiomas[0]}</span>
             {tour.idiomas.length > 1 && (
-              <span class="text-xs text-gray-400">
+              <span class="text-xs text-neutral-500">
                 +{tour.idiomas.length - 1}
               </span>
             )}
@@ -755,14 +803,14 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
         </div>
 
         <!-- Precio y CTA -->
-<div class="flex items-center justify-between pt-4 border-t border-gray-100 mt-auto">
+<div class="flex items-center justify-between gap-3 pt-4 border-t border-neutral-100 mt-auto">
 
   <!-- CTA (acción principal a la izquierda) -->
   <a
     href={getTourUrl(tour.slug, lang, tour.idiomas)}
-    class="relative z-20 bg-neutral-900 hover:bg-black text-white font-semibold py-3 px-6 rounded-xl transition duration-300 transform hover:scale-105"
+    class="bt-btn bt-btn-primary relative z-20"
   >
-    {texts.tourDetails.book}
+    {ctaLabel(tour)}
   </a>
 
   <!-- Precio / tipo (información secundaria a la derecha) -->
@@ -771,10 +819,10 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
   {/* FREE TOUR */}
   {tour.categoria === "free-tour" && (
     <>
-      <span class="text-2xl font-bold text-gray-800">
+      <span class="text-lg font-bold text-neutral-900">
         {texts.tourDetails.free}
       </span>
-      <span class="text-xs text-gray-500">
+      <span class="text-xs text-neutral-600">
         {texts.tourDetails.perPerson}
       </span>
     </>
@@ -783,10 +831,10 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
   {/* TOUR ESPECIAL */}
   {tour.categoria === "tour-especial" && (
     <>
-      <span class="text-2xl font-bold text-gray-800">
+      <span class="text-lg font-bold text-neutral-900">
         {tour.precio}{tour.moneda}
       </span>
-      <span class="text-xs text-gray-500">
+      <span class="text-xs text-neutral-600">
         {texts.tourDetails.perPerson}
       </span>
     </>
@@ -797,19 +845,19 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
     <>
       {tour.precioTexto ? (
         <>
-          <span class="text-xl font-bold text-gray-800">
+          <span class="text-lg font-bold text-neutral-900">
             {tour.precioTexto}
           </span>
-          <span class="text-xs text-gray-500">
+          <span class="text-xs text-neutral-600">
             {texts.tourDetails.perGroup}
           </span>
         </>
       ) : (
         <>
-          <span class="text-2xl font-bold text-gray-800">
+          <span class="text-lg font-bold text-neutral-900">
             {tour.precio}{tour.moneda}
           </span>
-          <span class="text-xs text-gray-500">
+          <span class="text-xs text-neutral-600">
             {texts.tourDetails.perGroup}
           </span>
         </>
@@ -828,14 +876,14 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
 </div>
 
     <!-- CTA Final -->
-    <div class="text-center mt-12">
+    <div class="text-center mt-10">
       <a 
         href={`/${lang}#tours`}
-        class="bg-neutral-900 hover:bg-black text-white font-bold py-4 px-8 rounded-xl transition duration-300 transform hover:scale-105 shadow-lg inline-block"
+        class="bt-btn bt-btn-secondary px-7"
       >
         {texts.cta.button}
       </a>
-      <p class="text-gray-500 text-sm mt-4">
+      <p class="text-neutral-600 text-sm mt-3">
         {texts.cta.features}
       </p>
     </div>
@@ -855,6 +903,34 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
 </style>
 
 <script>
+  // B11-SITE-WIDE-VISUAL-SYSTEM — señal de deslizamiento (móvil, < 768 px): UNA sola vez por sesión,
+  // cuando el carrusel entra en pantalla, se desplaza 40 px y vuelve. Sin bucles ni flechas sobre las fotos.
+  // Desactivada con prefers-reduced-motion o si el visitante ya ha tocado/deslizado el carrusel.
+  (() => {
+    const track = document.querySelector("#tours .tour-card")?.parentElement;
+    if (!track || !("IntersectionObserver" in window)) return;
+    const mobile = window.matchMedia("(max-width: 767.98px)");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try { if (sessionStorage.getItem("bt_carousel_hint")) return; } catch (e) {}
+    let touched = false;
+    ["pointerdown", "touchstart", "wheel", "keydown"].forEach((ev) => track.addEventListener(ev, () => { touched = true; }, { passive: true, once: true }));
+    const io = new IntersectionObserver((entries) => {
+      const en = entries[0];
+      if (!en.isIntersecting || en.intersectionRatio < 0.6) return;
+      io.disconnect();
+      if (!mobile.matches || touched || track.scrollWidth <= track.clientWidth + 8 || track.scrollLeft > 24) return;
+      const start = track.scrollLeft;
+      try { sessionStorage.setItem("bt_carousel_hint", "1"); } catch (e) {}
+      track.style.scrollSnapType = "none";
+      track.scrollTo({ left: start + 40, behavior: "smooth" });
+      setTimeout(() => {
+        if (!touched) track.scrollTo({ left: start, behavior: "smooth" });
+        setTimeout(() => { track.style.scrollSnapType = ""; }, 450);
+      }, 550);
+    }, { threshold: [0.6] });
+    io.observe(track);
+  })();
+
   const filterButtons = document.querySelectorAll(".filter-btn");
   const tourCards = document.querySelectorAll(".tour-card");
 
@@ -870,6 +946,10 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
 
       btn.classList.add("bg-neutral-900", "text-white");
       btn.classList.remove("bg-white", "border-neutral-300", "text-neutral-700");
+      filterButtons.forEach(b => { b.setAttribute("aria-pressed", b === btn ? "true" : "false"); b.classList.toggle("font-semibold", b === btn); });
+      // el carrusel vuelve al principio: sin posición de desplazamiento obsoleta tras filtrar
+      const track = document.querySelector("#tours .tour-card")?.parentElement;
+      if (track) track.scrollLeft = 0;
 
       // Filtrado
       tourCards.forEach(card => {

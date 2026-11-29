@@ -18,27 +18,27 @@ const STRAPI_API = import.meta.env.PUBLIC_STRAPI_URL;
 const texts = {
   es: {
     title: "Nuestros guías locales",
-    subtitle: "Personas reales, guías certificados y apasionados por Bruselas.",
+    subtitle: "Personas reales: los guías locales de BelgoTours en Bruselas y Brujas.",
     role: "Guía local de BelgoTours",
   },
   en: {
     title: "Our local guides",
-    subtitle: "Real people, certified guides passionate about Brussels.",
+    subtitle: "Real people: BelgoTours' local guides in Brussels.",
     role: "Local guide at BelgoTours",
   },
   it: {
     title: "Le nostre guide locali",
-    subtitle: "Persone vere, guide certificate appassionate di Bruxelles.",
+    subtitle: "Persone vere: le guide locali di BelgoTours a Bruxelles.",
     role: "Guida locale di BelgoTours",
   },
   fr: {
     title: "Nos guides locaux",
-    subtitle: "De vraies personnes, guides certifiés passionnés par Bruxelles.",
+    subtitle: "De vraies personnes : les guides locaux de BelgoTours à Bruxelles.", // B11-RELEASE-PREFLIGHT: sans « certifiés » (non étayé)
     role: "Guide local BelgoTours",
   },
   pt: {
     title: "Nossos guias locais",
-    subtitle: "Pessoas reais, guias certificados apaixonados por Bruxelas.",
+    subtitle: "Pessoas reais: os guias locais da BelgoTours em Bruxelas e Bruges.", // B11-RELEASE-PREFLIGHT: sem «certificados» (não comprovado)
     role: "Guia local da BelgoTours",
   }
 };
@@ -62,12 +62,12 @@ try {
 }
 ---
 
-<section id="guides" class="bg-black py-20">
+<section id="guides" class="bg-black bt-section">
   <div class="max-w-7xl mx-auto px-4">
 
     <!-- Header -->
     <div class="text-center max-w-3xl mx-auto mb-14">
-      <h2 class="text-3xl md:text-4xl font-semibold text-white mb-4">
+      <h2 class="text-[1.75rem] leading-tight md:text-4xl font-bold tracking-tight text-white mb-4">
         {t.title}
       </h2>
       <p class="text-[#9CA3AF] text-lg">

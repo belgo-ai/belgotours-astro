@@ -37,44 +37,55 @@ const SEO_BY_LANG: Record<string, {title: string; description: string; heroTitle
     // en plural + ambas ciudades para reflejar la intención real de
     // catálogo de Home, distinta de la intención de reserva específica
     // del flagship.
-    title: "Free Tours en Bruselas y Brujas en Español · BelgoTours",
-    description: "Free Tours en Bruselas y Brujas con guías locales en español. Reserva gratis, paga lo que quieras al final. Grupos pequeños y cancelación gratuita.",
+    // B11 Home ES: hub de marca y oferta general; no duplica el title de P0
+    // («Free Tour Bruselas en Español»). Ver reports/B11-SEO-GEO/HOME-ES-REFOCUS.md.
+    title: "BelgoTours | Free tours y tours privados en Bruselas y Brujas",
+    description: "Visitas guiadas a pie en Bruselas y Brujas: free tours con aportación libre y tours privados a medida para tu grupo, directamente con BelgoTours.",
     heroTitle: "Free Tours en Bruselas y Bélgica",
     heroSubtitle: "Descubre Bruselas y Brujas con guías locales expertos",
-    heroDescription: "Reserva gratis · Grupos pequeños · Cancelación gratuita",
+    heroDescription: "Reserva gratis · Cancelación gratuita",
     heroHighlighted: "En español, inglés, italiano y francés",
   },
   en: {
-    title: "Free Walking Tour Brussels in English | Local Guides · BelgoTours",
-    description: "Free walking tours in Brussels and Bruges with expert local guides in English. Book for free, pay what you want at the end. Small groups.",
+    // B11-EN-FREE-TOUR: Home EN = hub de marca y oferta; «free walking tour brussels» es de la ficha EN.
+    // Las tours en inglés son todas de Bruselas (Brujas sólo existe en español).
+    title: "BelgoTours | Free & Private Walking Tours in Brussels",
+    description: "Guided walking tours of Brussels in English: a pay-what-you-want free walking tour, a free beer tour and private tours for your group, run directly by BelgoTours.",
     heroTitle: "Free Tours in Brussels & Belgium",
     heroSubtitle: "Discover Brussels and Bruges with expert local guides",
-    heroDescription: "Free booking · Small groups · Free cancellation",
+    heroDescription: "Free booking · Free cancellation",
     heroHighlighted: "In English, Spanish, Italian and French",
   },
   it: {
-    title: "Free Tour Bruxelles in Italiano | Guide Locali · BelgoTours",
-    description: "Free tour a Bruxelles e Bruges con guide locali in italiano. Prenota gratis, paga quello che vuoi alla fine. Gruppi piccoli.",
+    // B11-IT-FREE-TOUR: Home IT = hub; «free tour bruxelles (in italiano)» è della scheda IT.
+    // I tour in italiano sono tutti a Bruxelles (nessun prodotto IT a Bruges pubblicato).
+    title: "BelgoTours | Tour a piedi a Bruxelles in italiano",
+    description: "Visite guidate a piedi a Bruxelles in italiano: free tour a offerta libera, free tour della birra e tour privati per il tuo gruppo, direttamente con BelgoTours.",
     heroTitle: "Free Tour a Bruxelles e in Belgio",
     heroSubtitle: "Scopri Bruxelles e Bruges con guide locali esperte",
-    heroDescription: "Prenotazione gratuita · Gruppi piccoli · Cancellazione gratuita",
+    heroDescription: "Prenotazione gratuita · Cancellazione gratuita",
     heroHighlighted: "In italiano, spagnolo, inglese e francese",
   },
   fr: {
-    title: "Tour Privé Bruxelles en Français | Guides Locaux · BelgoTours",
-    description: "Tours privés et visites guidées à Bruxelles avec des guides locaux francophones. Réservation gratuite, groupes réduits.",
-    heroTitle: "Tours Guidés à Bruxelles et en Belgique",
-    heroSubtitle: "Découvrez Bruxelles et Bruges avec des guides locaux experts",
-    heroDescription: "Réservation gratuite · Petits groupes · Annulation gratuite",
-    heroHighlighted: "En français, espagnol, anglais et italien",
+    // B11-BRAND-ENTITY-DEFENSE: en français il n'y a que la visite privée (FR_FREE_TOUR=NO).
+    // Requêtes réelles (GSC hors marque) : «free walking tour bruxelles francais», «tour gratuit
+    // bruxelles», «guide personnalisé» → réponse honnête : privé en français + free tours ES/EN/IT.
+    title: "BelgoTours | Visite guidée privée à Bruxelles en français",
+    description: "Visite guidée privée de Bruxelles en français avec un guide local, sur demande et sur devis. Nos free tours se font en espagnol, anglais et italien.",
+    heroTitle: "Visites guidées à pied à Bruxelles",
+    heroSubtitle: "Visite privée en français avec un guide local de BelgoTours",
+    heroDescription: "Demande gratuite et sans engagement",
+    heroHighlighted: "Free tours en espagnol, anglais et italien",
   },
   pt: {
-    title: "Free Tour Bruxelas | Tours em Bruxelas e na Bélgica · BelgoTours",
-    description: "Free tours em Bruxelas e Bruges com guias locais. Reserve grátis, pague o que quiser no final. Grupos pequenos e cancelamento gratuito.",
-    heroTitle: "Free Tours em Bruxelas e na Bélgica",
-    heroSubtitle: "Descubra Bruxelas e Bruges com guias locais especialistas",
-    heroDescription: "Reserva gratuita · Grupos pequenos · Cancelamento gratuito",
-    heroHighlighted: "Em espanhol, inglês, italiano e francês",
+    // B11-BRAND-ENTITY-DEFENSE: PT_HOME_ROLE=PORTUGUESE_ACQUISITION_HUB · PT_TOUR_LANGUAGE=NO.
+    // Consultas reais (GSC sem marca): «free tour bruxelas», «free walking tour bruxelas».
+    title: "Free Tour Bruxelas em espanhol, inglês ou italiano | BelgoTours",
+    description: "Free tour a pé por Bruxelas com guia local, em espanhol, inglês ou italiano: reserve sem pagamento antecipado e contribua no final com o que achar justo.",
+    heroTitle: "Free tours a pé em Bruxelas",
+    heroSubtitle: "Tours guiados em espanhol, inglês e italiano com guias locais da BelgoTours",
+    heroDescription: "Reserva gratuita · Cancelamento gratuito",
+    heroHighlighted: "Em espanhol, inglês e italiano",
   },
 };
 
@@ -125,38 +136,40 @@ const tours = catalog.map((t) => ({
   "@type": "LocalBusiness",
   "@id": `https://belgotours.com/#organization`,
   name: "BelgoTours",
+  // B11-BRAND-ENTITY-DEFENSE: variante reconocida (GBP, visit.brussels, GuruWalk); no es un cambio de marca.
+  alternateName: "Belgo Tours",
   url: "https://belgotours.com",
   logo: "https://belgotours.com/Logo-belgotours.webp",
   image: "https://belgotours.com/images/hero/bruselas-hero.webp",
-  description: "Free tours y tours privados en Bruselas y Brujas con guías locales en español, inglés, italiano y francés.",
-  telephone: "+32456139612",
+  // B11 (entidad): misma entidad que /es/sobre-belgotours. Sin `address`/`geo`/`hasMap`
+  // (la Grand Place es el punto de encuentro, no un domicilio; la ficha de Google es de
+  // zona de servicio, sin dirección pública), sin horario ni medios de pago (sin fuente).
+  // B11-BRAND-ENTITY-DEFENSE — teléfonos por función (propietario: PUBLIC_SUPPORT_PLUS_PRIVATE_SALES):
+  // `telephone` = asistencia general al turista; la línea de privados sólo como contactPoint de ventas.
+  description: "Operador de visitas guiadas a pie en Bélgica: free tours y tours privados en Bruselas y Brujas.",
+  telephone: "+32489829468",
+  contactPoint: [
+    { "@type": "ContactPoint", contactType: "customer service", telephone: "+32489829468", availableLanguage: ["es", "en", "it", "fr"] },
+    { "@type": "ContactPoint", contactType: "sales", name: "Private tour requests", telephone: "+32456139612", availableLanguage: ["es", "en", "it", "fr"] }
+  ],
   email: "reservas@belgotours.com",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "Grand Place",
-    addressLocality: "Brussels",
-    postalCode: "1000",
-    addressCountry: "BE"
-  },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: 50.8503,
-    longitude: 4.3517
-  },
-  openingHoursSpecification: {
-    "@type": "OpeningHoursSpecification",
-    dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
-    opens: "09:00",
-    closes: "20:00"
-  },
+  areaServed: [
+    { "@type": "City", name: "Bruselas" },
+    { "@type": "City", name: "Brujas" }
+  ],
+  knowsLanguage: ["es", "en", "it", "fr"],
   priceRange: "€",
   currenciesAccepted: "EUR",
-  paymentAccepted: "Cash, Credit Card",
-  hasMap: "https://www.google.com/maps?q=Grand+Place+Brussels",
   sameAs: [
     "https://www.instagram.com/belgotours/",
     "https://www.facebook.com/belgotours",
-    "https://www.youtube.com/@belgotours312"
+    "https://www.youtube.com/@belgotours312",
+    "https://www.visit.brussels/en/visitors/venue-details.Belgo-Tours-Free-Tours-of-Brussels.50002834",
+    "https://www.guruwalk.com/gurus/mrv2mvqw7co3h5dq82b3",
+    "https://www.freetour.com/company/53812",
+    "https://www.tripadvisor.com/Attraction_Review-g188644-d20284634-Reviews-BelgoTours-Brussels.html",
+    "https://www.getyourguide.com/belgotours-s240321/",
+    "https://www.google.com/maps?cid=15024289328135069142"
   ],
   makesOffer: [
     {

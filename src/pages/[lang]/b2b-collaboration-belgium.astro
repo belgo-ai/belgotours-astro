@@ -2,7 +2,7 @@
 export const prerender = false;
 
 import Layout from "@/layouts/Layout.astro";
-import TourHeader from "@/components/TourHeader.astro";
+import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 
 const { lang } = Astro.params;
@@ -178,16 +178,17 @@ const copy = t[lang] || t.en;
 
 
 <Layout title={copy.title} description={copy.description} canonical={canonical}>
-  <TourHeader simple />
+  <!-- B10 Fase 2C — cabecera del sitio (antes TourHeader simple: sólo logo) -->
+  <Header slot="header" lang={lang as "es" | "en" | "it" | "fr" | "pt"} />
 
   <main class="bg-white">
     <section class="max-w-3xl mx-auto px-6 py-20 space-y-16">
 
       <!-- HERO -->
       <header class="space-y-6">
-        <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 leading-tight">
+        <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-900 leading-[1.12]">
           {copy.h1a}<br />
-          <span class="text-gray-700">{copy.h1b}</span>
+          <span class="block mt-1 text-gray-600">{copy.h1b}</span>
         </h1>
 
         <h2 class="text-lg md:text-xl text-gray-600">
@@ -217,17 +218,17 @@ const copy = t[lang] || t.en;
 
         <form id="b2bForm" class="space-y-4 max-w-lg">
 
-          <input type="text" name="name" placeholder={copy.fields.name} required
-            class="w-full border border-gray-300 rounded-xl px-4 py-3" />
+          <input type="text" name="name" placeholder={copy.fields.name} aria-label={copy.fields.name} required
+            class="input" />
 
-          <input type="text" name="company" placeholder={copy.fields.company} required
-            class="w-full border border-gray-300 rounded-xl px-4 py-3" />
+          <input type="text" name="company" placeholder={copy.fields.company} aria-label={copy.fields.company} required
+            class="input" />
 
-          <input type="email" name="email" placeholder={copy.fields.email} required
-            class="w-full border border-gray-300 rounded-xl px-4 py-3" />
+          <input type="email" name="email" placeholder={copy.fields.email} aria-label={copy.fields.email} required
+            class="input" />
 
-          <select name="collaboration_type" required
-            class="w-full border border-gray-300 rounded-xl px-4 py-3">
+          <select name="collaboration_type" aria-label={copy.fields.type} required
+            class="input bg-white text-gray-700">
             <option value="">{copy.fields.type}</option>
             {Object.entries(copy.types).map(([k, v]) => (
               <option value={k}>{v}</option>
@@ -235,7 +236,7 @@ const copy = t[lang] || t.en;
           </select>
 
           <button id="submitBtn" type="submit"
-            class="bg-gray-900 text-white font-bold px-6 py-3 rounded-xl hover:bg-gray-800 transition">
+            class="bt-btn bt-btn-primary">
             {copy.send}
           </button>
 

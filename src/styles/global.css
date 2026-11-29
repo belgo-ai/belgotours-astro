@@ -177,13 +177,22 @@
   }
 
   /* Inputs */
+  /* B11-SITE-WIDE-VISUAL-SYSTEM: mismo campo que la reserva (.bt-field): borde ≥ 3:1,
+     radio 0.75rem, 48 px de alto, 16 px de texto (sin zoom en iOS), mismo foco navy + halo amarillo */
   .input {
-    @apply w-full border border-gray-300 rounded-xl px-4 py-3 text-sm;
-    @apply focus:outline-none;
+    @apply w-full rounded-xl px-4 py-3;
+    min-height: 3rem;
+    font-size: 1rem;
+    border: 1px solid #8a8f98;
+    border-radius: 0.75rem;
+    background: #fff;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
   }
+  .input:hover { border-color: #4b5563; }
   .input:focus {
-    box-shadow: var(--ring);
-    border-color: rgba(250, 204, 21, 0.75);
+    outline: none;
+    border-color: #111827;
+    box-shadow: 0 0 0 1px #111827, 0 0 0 4px rgba(250, 204, 21, 0.7);
   }
 
   /* Labels */
@@ -194,6 +203,137 @@
   /* Dividers */
   .divider {
     @apply border-t border-black/10;
+  }
+
+  /* =========================
+     B10 Fase 2A — sistema visual (Home y Tour)
+     - Peso máximo 700 (Inter se carga hasta 700).
+     - Amarillo = acción / selección / acento importante; nada más.
+     - Radios: 8 / 12 (botones) / 16 (cards) / full. Sombras: card y float.
+     Clases nuevas con prefijo bt-: .btn-primary y .time-slot siguen
+     intactas porque las usan el formulario de reseñas y el booking.
+  ========================= */
+  .bt-section {
+    @apply py-12 md:py-20;
+  }
+  .bt-h2 {
+    @apply text-[1.75rem] leading-tight md:text-4xl font-bold tracking-tight text-neutral-900;
+  }
+  .bt-lead {
+    @apply text-base md:text-lg leading-relaxed text-neutral-600;
+  }
+
+  .bt-btn {
+    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-xl;
+    @apply text-base font-bold leading-tight transition-colors duration-150;
+  }
+  .bt-btn:disabled,
+  .bt-btn[aria-disabled="true"] {
+    @apply cursor-not-allowed bg-neutral-200 text-neutral-500 border-transparent;
+  }
+  /* PRIMARY — disponibilidad / reserva */
+  .bt-btn-primary {
+    @apply bg-brand-yellow text-neutral-900 hover:bg-yellow-300 active:bg-yellow-500;
+  }
+  /* SECONDARY — acción alternativa de peso */
+  .bt-btn-secondary {
+    @apply bg-neutral-900 text-white hover:bg-black active:bg-neutral-700;
+  }
+  /* TERTIARY — acción de apoyo (mapas, ver más) */
+  .bt-btn-tertiary {
+    @apply border border-neutral-300 bg-white text-neutral-900 hover:border-neutral-900 active:bg-neutral-100;
+  }
+  /* TEXT / LINK */
+  .bt-link {
+    @apply font-semibold text-neutral-900 underline decoration-brand-yellow decoration-2 underline-offset-4;
+    @apply hover:decoration-neutral-900 transition-colors;
+  }
+
+  /* Foco único: halo amarillo + borde oscuro, visible sobre claro y sobre foto */
+  .bt-btn:focus-visible,
+  .bt-link:focus-visible,
+  .bt-focus:focus-visible {
+    outline: 2px solid #0a0a0a;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px #facc15;
+  }
+
+  /* B10 Fase 2B — foco de la cabecera negra: el halo global (amarillo al
+     35 %) quedaba en ~2,4:1 sobre el negro; aquí al 100 %. Sólo el header,
+     para no alterar el foco del booking. */
+  #siteHeader a:focus-visible,
+  #siteHeader button:focus-visible {
+    box-shadow: 0 0 0 3px #facc15;
+  }
+
+  /* B10 Fase 2C — tipografía editorial (blog y páginas legales). Global y
+     no con scope porque el contenido llega por set:html; las clases
+     prose-* del sitio no hacen nada (no hay plugin typography). */
+  .bt-prose {
+    color: #374151;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+  .bt-prose > :first-child { margin-top: 0; }
+  .bt-prose h1 {
+    margin: 0 0 1.5rem;
+    font-size: 2rem;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #0a0a0a;
+  }
+  .bt-prose h2 {
+    margin: 2.5rem 0 0.75rem;
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #111827;
+  }
+  .bt-prose h3 {
+    margin: 2rem 0 0.5rem;
+    font-size: 1.1875rem;
+    line-height: 1.3;
+    font-weight: 700;
+    color: #111827;
+  }
+  .bt-prose p { margin: 0 0 1.1em; }
+  .bt-prose ul,
+  .bt-prose ol { margin: 0 0 1.25rem; padding-left: 1.25rem; }
+  .bt-prose ul { list-style: disc; }
+  .bt-prose ol { list-style: decimal; }
+  .bt-prose li { margin: 0 0 0.4rem; padding-left: 0.25rem; }
+  .bt-prose li::marker { color: #9ca3af; }
+  .bt-prose strong { font-weight: 600; color: #111827; }
+  .bt-prose a {
+    font-weight: 600;
+    color: #111827;
+    text-decoration: underline;
+    text-decoration-color: #facc15;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .bt-prose a:hover { text-decoration-color: #111827; }
+  .bt-prose blockquote {
+    margin: 1.5rem 0;
+    padding-left: 1rem;
+    border-left: 3px solid #facc15;
+    color: #4b5563;
+  }
+  .bt-prose img { margin: 1.5rem 0; border-radius: 12px; }
+  .bt-prose figcaption { margin-top: -0.75rem; font-size: 0.875rem; color: #6b7280; }
+  .bt-prose table { width: 100%; margin: 0 0 1.5rem; border-collapse: collapse; font-size: 0.9375rem; }
+  .bt-prose th,
+  .bt-prose td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid #e5e7eb; text-align: left; }
+  @media (min-width: 768px) {
+    .bt-prose h1 { font-size: 2.5rem; }
+    .bt-prose h2 { font-size: 1.75rem; }
+  }
+
+  /* Chips de metadatos (duración, idioma, ciudad, rating) */
+  .bt-meta {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap;
   }
 
     /* =========================
@@ -341,3 +481,87 @@ input[type="date"]:focus {
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+/* =========================
+   B11-BOOKING-CRO — revelado progresivo del paso 1 (un solo paso):
+   fecha → horario → participantes. Lo ya mostrado no se oculta al cambiar
+   de fecha (se puede editar). En escritorio (≥1024) los participantes
+   siguen visibles en su columna para no dejarla vacía.
+   ========================= */
+#step1[data-reveal="date"] .bt-reveal-time { display: none; }
+@media (max-width: 1023.98px) {
+  #step1:not([data-reveal="participants"]) .bt-reveal-participants { display: none; }
+}
+#step1 .bt-reveal-time,
+#step1 .bt-reveal-participants { animation: bt-reveal 0.2s ease-out both; }
+@keyframes bt-reveal { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  #step1 .bt-reveal-time,
+  #step1 .bt-reveal-participants { animation: none; }
+}
+/* B11-BOOKING-CRO — el asistente cede mientras el panel de reserva está abierto
+   (sólo se oculta: su estado de conversación se conserva). */
+body.no-scroll #aiFloatingButton { visibility: hidden; }
+
+/* =========================
+   B11-VISUAL-CRO-POLISH — sistema visual compartido de la reserva (opción B):
+   fondo suave azul-gris + tarjetas blancas + resúmenes tintados en navy.
+   Navy = estructura/selección · amarillo = acción principal · blanco = contenido.
+   ========================= */
+#bookingForm .bt-steps-body { background: #f3f6fa; }
+/* el fondo llega a los bordes del panel (panel-content tiene 1rem de padding lateral) */
+.booking-panel .panel-content #bookingForm .bt-steps-body { margin-inline: -1rem; padding-bottom: 1.5rem; }
+#step2 .bt-form-surface { margin-inline: 0 !important; }
+#bookingForm .calendar-2026,
+#step1 .bt-reveal-participants,
+#step2 .bt-form-surface {
+  background: #fff !important;
+  border: 1px solid #e3e8ef !important;
+  border-radius: 1rem !important;
+  padding: 1rem !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.bt-summary-tint {
+  background: #eaf0f7;
+  border: 1px solid #d6e0ec;
+  color: #1f2937;
+}
+@media (min-width: 1024px) {
+  #step1 .bt-reveal-participants { margin-left: 1rem; }
+}
+/* contraste AA sobre el fondo tintado: gris-500 (#6b7280) daba 4,46:1 → gris-600 */
+#bookingForm .bt-steps-body .text-gray-500 { color: #4b5563; }
+
+/* =========================
+   B11-SITE-WIDE-VISUAL-SYSTEM — tokens y superficies compartidas (mismos valores que la reserva).
+   Blanco = contenido principal · tinte azul-gris = sección secundaria/agrupada ·
+   navy = estructura/selección · amarillo = acción principal (y estrellas).
+   ========================= */
+:root {
+  --bt-page-tint: #f3f6fa;
+  --bt-surface: #ffffff;
+  --bt-surface-muted: #eaf0f7;
+  --bt-border-soft: #e3e8ef;
+  --bt-navy: #111827;
+  --bt-radius-card: 1rem;
+  --bt-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.bt-tint { background-color: var(--bt-page-tint); }
+.bt-card {
+  background: var(--bt-surface);
+  border: 1px solid var(--bt-border-soft);
+  border-radius: var(--bt-radius-card);
+  box-shadow: var(--bt-shadow-card);
+}
+/* Reseñas (fichas): tarjeta ligera por reseña (antes, lista con una línea superior).
+   Mismo contenido y orden. */
+.reviews-grid { row-gap: 0.75rem; }
+.review-card {
+  background: var(--bt-surface);
+  border: 1px solid var(--bt-border-soft) !important;
+  border-radius: var(--bt-radius-card);
+  padding: 1rem 1.125rem !important;
+  box-shadow: var(--bt-shadow-card);
+}
+/* Reseñas de la Home: mismo borde que el resto de tarjetas (antes neutral-100, casi invisible) */
+#reviews article.bg-white { border-color: var(--bt-border-soft); }

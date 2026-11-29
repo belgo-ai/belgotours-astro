@@ -1,4 +1,5 @@
 ---
+import { bookingName } from "@/lib/bookingNames";
 type Lang = "es" | "en" | "it" | "fr";
 
 interface Props {
@@ -19,6 +20,17 @@ const { tour, lang } = Astro.props as Props;
 const safeLang: Lang = ["es", "en", "it", "fr"].includes(lang)
   ? lang
   : "es";
+
+// B11-PRIVATE-TOURS — idiomas del tour que se ofrecen de verdad por ciudad (matriz del
+// propietario, playbook §17). El formulario es compartido, pero nunca ofrece idiomas no
+// confirmados: Brujas privado = sólo ES (EN/IT no se ofrecen; FR sin confirmar).
+const TOUR_LANGUAGES_BY_CITY: Record<string, Lang[]> = {
+  bruselas: ["es", "en", "it", "fr"],
+  brujas: ["es"],
+};
+const LANGUAGE_LABELS: Record<Lang, string> = { es: "🇪🇸 ES", en: "🇬🇧 EN", it: "🇮🇹 IT", fr: "🇫🇷 FR" };
+const offeredLanguages: Lang[] = TOUR_LANGUAGES_BY_CITY[tour.ciudad ?? ""] ?? ["es", "en", "it", "fr"];
+const defaultTourLanguage: Lang = offeredLanguages.includes(safeLang) ? safeLang : offeredLanguages[0];
 
 const STRAPI_API_BASE = (
   import.meta.env.PUBLIC_STRAPI_URL
@@ -180,15 +192,15 @@ const preferredTimeOptions = Array.from(
   data-tour-slug={tour.slug ?? ""}
   data-tour-city={tour.ciudad ?? ""}
   data-tour-type={tour.tipo_tour ?? ""}
-  class="w-full min-w-0 max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl overflow-x-hidden"
+  class="w-full min-w-0 max-w-4xl mx-auto bg-white rounded-2xl overflow-x-hidden"
 >
   <div class="border-b border-gray-200 p-4 sm:p-6 md:p-8">
-    <h2 class="text-2xl md:text-3xl font-extrabold text-gray-900">
+    <h2 class="text-2xl md:text-3xl font-bold text-gray-900">
       {text.title}
     </h2>
 
-    <p class="mt-2 text-gray-600">
-      {tour.titulo}
+    <p class="mt-2 text-gray-700 font-medium">
+      {bookingName(safeLang, tour.slug, tour.titulo)}
     </p>
 
     <div class="mt-5 rounded-xl border border-yellow-300 bg-yellow-50 p-4">
@@ -276,7 +288,7 @@ const preferredTimeOptions = Array.from(
           name="telefono"
           maxlength="80"
           autocomplete="tel"
-          placeholder="+32 456 13 96 12"
+          placeholder="+00 000 000 000"
           class="w-full rounded-xl border border-gray-300 p-3 outline-none transition focus:border-gray-900 focus:ring-2 focus:ring-yellow-300"
         />
       </label>
@@ -353,10 +365,9 @@ const preferredTimeOptions = Array.from(
           name="idioma_tour"
           class="w-full rounded-xl border border-gray-300 bg-white p-3 outline-none transition focus:border-gray-900 focus:ring-2 focus:ring-yellow-300"
         >
-          <option value="es" selected={safeLang === "es"}>🇪🇸 ES</option>
-          <option value="en" selected={safeLang === "en"}>🇬🇧 EN</option>
-          <option value="it" selected={safeLang === "it"}>🇮🇹 IT</option>
-          <option value="fr" selected={safeLang === "fr"}>🇫🇷 FR</option>
+          {offeredLanguages.map((code) => (
+            <option value={code} selected={code === defaultTourLanguage}>{LANGUAGE_LABELS[code]}</option>
+          ))}
         </select>
       </label>
     </div>
@@ -396,7 +407,7 @@ const preferredTimeOptions = Array.from(
     <button
       data-private-request-submit
       type="submit"
-      class="w-full rounded-xl bg-yellow-400 px-8 py-4 font-extrabold text-gray-900 shadow-md transition hover:scale-[1.01] hover:bg-yellow-300 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500"
+      class="w-full rounded-xl bg-yellow-400 px-8 py-4 font-bold text-gray-900 shadow-md transition-colors hover:bg-yellow-300 active:bg-yellow-500 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500"
     >
       {text.submit}
     </button>
@@ -413,7 +424,7 @@ const preferredTimeOptions = Array.from(
   >
     <div class="text-5xl" aria-hidden="true">✓</div>
 
-    <h3 class="text-2xl font-extrabold text-green-700">
+    <h3 class="text-2xl font-bold text-green-700">
       {text.successTitle}
     </h3>
 

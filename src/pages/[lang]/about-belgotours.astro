@@ -1,0 +1,30 @@
+---
+export const prerender = false;
+import AboutLocalized from "@/components/about/AboutLocalized.astro";
+// B11-BRAND-ENTITY-DEFENSE — About EN (international market). Not a translation of the ES page:
+// own search presentation; facts = current product matrix (playbook §17).
+const { lang } = Astro.params;
+if (lang !== "en") return new Response(null, { status: 404 });
+const canonical = "https://belgotours.com/en/about-belgotours";
+const sections = [
+  { h2: "What we do", html: `<ul>
+<li><strong>Free walking tours.</strong> No fixed price: you book without paying anything and, at the end, everyone gives what they think the tour was worth. In English we run the <a href="/en/tours/free-tour-brussels">free walking tour of Brussels' historic centre</a> and the <a href="/en/tours/free-tour-beer-brussels">free beer tour</a>.</li>
+<li><strong>Private tours.</strong> A guide just for your group. You <a href="/en/tours/private-tour-brussels">send a request</a> and we reply with availability and a quote before anything is confirmed.</li>
+</ul>` },
+  { h2: "Where and in which languages", html: `<p>We currently guide in Brussels and Bruges. In Brussels, the free tours run in English, Spanish and Italian, and private tours are also available in French. Our Bruges tours are in Spanish only, so in English we only offer Brussels.</p>` },
+  { h2: "How our tours work", html: `<p>Every tour is on foot. On the free tours the route is fixed and published stop by stop on each tour page, so before you book you know what you will see, where it starts and where it ends. In Brussels you will recognise the guide at the meeting point by the yellow BelgoTours umbrella.</p>` },
+  { h2: "Booking directly", html: `<p>belgotours.com is our official website. When you book here, you book directly with the people who run the tour: the confirmation, any changes and the cancellation link come from us. BelgoTours is also listed on <a href="https://www.visit.brussels/en/visitors/venue-details.Belgo-Tours-Free-Tours-of-Brussels.50002834" rel="noopener">visit.brussels</a>, the official tourism portal of Brussels, and you can read reviews of our tours on <a href="https://www.guruwalk.com/gurus/mrv2mvqw7co3h5dq82b3" rel="noopener">GuruWalk</a> and <a href="https://www.tripadvisor.com/Attraction_Review-g188644-d20284634-Reviews-BelgoTours-Brussels.html" rel="noopener">Tripadvisor</a>.</p>` },
+];
+---
+<AboutLocalized
+  lang="en"
+  canonical={canonical}
+  title="About BelgoTours | Local Walking Tour Operator in Brussels"
+  description="BelgoTours is a local operator of free and private walking tours in Brussels and Bruges. Who we are, how our tours work, languages and where to find us."
+  h1="About BelgoTours"
+  lead="BelgoTours is a walking-tour operator in Belgium. We organise and guide free walking tours and private tours in Brussels and Bruges, and when you book on belgotours.com you book directly with the people who run the tour."
+  imageAlt="BelgoTours guide with the yellow umbrella during a walking tour in Brussels"
+  sections={sections}
+  cta={{ href: "/en/#tours", label: "See our tours in English" }}
+  orgDescription="Walking-tour operator in Belgium: free walking tours and private tours in Brussels and Bruges."
+/>

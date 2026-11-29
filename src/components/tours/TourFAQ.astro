@@ -3,8 +3,9 @@ interface Props {
   lang: string;
   tourType: 'free' | 'privado' | 'especial';
   ciudad: string;
+  slug?: string;
 }
-const { lang, tourType, ciudad } = Astro.props;
+const { lang, tourType, ciudad, slug } = Astro.props;
 const cityName = ciudad === 'bruselas'
   ? (lang === 'en' ? 'Brussels' : lang === 'it' ? 'Bruxelles' : lang === 'fr' ? 'Bruxelles' : 'Bruselas')
   : (lang === 'en' ? 'Bruges' : lang === 'it' ? 'Bruges' : lang === 'fr' ? 'Bruges' : 'Brujas');
@@ -23,10 +24,11 @@ const FAQS: Record<string, Record<string, FAQ[]>> = {
       { q: "¿Se puede cancelar la reserva?", a: "Sí, la cancelación es completamente gratuita. Puedes cancelar tu reserva en cualquier momento sin ningún coste." },
     ],
     privado: [
-      { q: `¿Qué incluye el tour privado en ${cityName}?`, a: `El tour privado en ${cityName} es una visita personalizada con un guía exclusivo para tu grupo. El itinerario, la duración y el precio se definen directamente contigo tras la reserva.` },
-      { q: "¿Cuánto cuesta el tour privado?", a: "El precio es orientativo y se acuerda directamente por WhatsApp o email tras la reserva. El coste varía según la duración, el número de personas y el itinerario elegido." },
-      { q: "¿Hay que pagar por adelantado?", a: "No. La reserva no tiene ningún coste. Tras reservar, nos ponemos en contacto contigo para definir todos los detalles y el precio final del tour." },
+      { q: `¿Qué incluye el tour privado en ${cityName}?`, a: `El tour privado en ${cityName} es una visita personalizada con un guía exclusivo para tu grupo. El itinerario, la duración y el precio se definen contigo a partir de tu solicitud.` },
+      { q: "¿Cuánto cuesta el tour privado?", a: "El precio depende de la duración, del número de personas y del itinerario. Envías una solicitud con tus datos y te respondemos por WhatsApp o email con la disponibilidad y el precio." },
+      { q: "¿Enviar la solicitud tiene algún coste o compromiso?", a: "No. Es una solicitud, no una reserva confirmada: BelgoTours revisa la disponibilidad y el precio y te contacta por WhatsApp o email antes de confirmar el tour." },
       { q: "¿Se puede personalizar el itinerario?", a: "Sí, completamente. El tour privado se adapta a tus intereses: puedes incluir museos, barrios específicos, paradas gastronómicas o cualquier lugar que te interese visitar." },
+      { q: "¿Hay un número máximo de personas?", a: "El límite de 7 personas por reserva de los free tours no se aplica al tour privado: el guía es sólo para tu grupo. Indica en la solicitud cuántos adultos y niños sois y el precio se ajusta a ello." },
       { q: "¿En qué idiomas está disponible el tour privado?", a: "El tour privado está disponible en español, inglés, italiano y francés según disponibilidad de guías." },
     ],
     especial: [
@@ -47,10 +49,12 @@ const FAQS: Record<string, Record<string, FAQ[]>> = {
       { q: "Can I cancel my booking?", a: "Yes, cancellation is completely free. You can cancel your booking at any time with no cost." },
     ],
     privado: [
-      { q: `What does the private tour in ${cityName} include?`, a: `The private tour in ${cityName} is a personalised visit with an exclusive guide for your group. The itinerary, duration and price are agreed directly with you after booking.` },
-      { q: "How much does the private tour cost?", a: "The price is indicative and agreed directly via WhatsApp or email after booking. The cost varies depending on duration, number of people and chosen itinerary." },
-      { q: "Is there anything to pay in advance?", a: "No. The booking has no cost. After booking, we contact you to define all the details and the final price of the tour." },
-      { q: "Can the itinerary be customised?", a: "Yes, completely. The private tour adapts to your interests: you can include museums, specific neighbourhoods, food stops or any place you want to visit." },
+      { q: `What does the private tour in ${cityName} include?`, a: `The private tour in ${cityName} is a personalised visit with a guide just for your group. The itinerary, duration and price are agreed with you based on your request.` },
+      { q: "How much does the private tour cost?", a: "The price depends on the duration, the number of people and the itinerary. You send a request with your details and we reply by WhatsApp or email with availability and a quote." },
+      { q: "Does sending a request cost anything or commit me?", a: "No. It is a request, not a confirmed booking: BelgoTours checks availability and price and contacts you by WhatsApp or email before confirming the tour." },
+      { q: "Can the itinerary be customised?", a: "Yes. The private tour adapts to your interests: you can add museums, specific neighbourhoods, food stops or any place you want to visit." },
+      { q: "Is there a maximum group size?", a: "The 7-person limit per booking of the free tours does not apply to the private tour: the guide is just for your group. Tell us in the request how many adults and children you are, and the price is adjusted to it." },
+      { q: "Which languages is the private tour available in?", a: `The private tour in ${cityName} is available in English, Spanish, Italian and French, subject to guide availability.` },
     ],
     especial: [
       { q: "What does the chocolate and beer tour include?", a: "The tour includes a tasting of 3 artisan Belgian chocolates and 3 selected Belgian beers, all during a guided walk through the historic centre of Brussels." },
@@ -65,7 +69,12 @@ const FAQS: Record<string, Record<string, FAQ[]>> = {
       { q: "Quante persone ci sono nel gruppo?", a: "Il numero di partecipanti nel gruppo può variare in base alla data e alle prenotazioni. Ogni prenotazione può includere fino a 7 partecipanti; per gruppi più numerosi è possibile effettuare una seconda prenotazione utilizzando un altro indirizzo email." },
     ],
     privado: [
-      { q: `Cosa include il tour privato a ${cityName}?`, a: `Il tour privato a ${cityName} è una visita personalizzata con una guida esclusiva per il tuo gruppo. Itinerario, durata e prezzo vengono definiti direttamente con te dopo la prenotazione.` },
+      { q: `Cosa include il tour privato a ${cityName}?`, a: `Il tour privato a ${cityName} è una visita personalizzata con una guida solo per il tuo gruppo. Itinerario, durata e prezzo vengono definiti con te a partire dalla tua richiesta.` },
+      { q: "Quanto costa il tour privato?", a: "Il prezzo dipende dalla durata, dal numero di persone e dall'itinerario. Invii una richiesta con i tuoi dati e ti rispondiamo via WhatsApp o email con disponibilità e preventivo." },
+      { q: "Inviare la richiesta ha un costo o mi impegna?", a: "No. È una richiesta, non una prenotazione confermata: BelgoTours verifica disponibilità e prezzo e ti contatta via WhatsApp o email prima di confermare il tour." },
+      { q: "Si può personalizzare l'itinerario?", a: "Sì. Il tour privato si adatta ai tuoi interessi: puoi aggiungere musei, quartieri specifici, soste gastronomiche o qualsiasi luogo che vuoi visitare." },
+      { q: "C'è un numero massimo di persone?", a: "Il limite di 7 persone per prenotazione dei free tour non vale per il tour privato: la guida è solo per il tuo gruppo. Indica nella richiesta quanti adulti e bambini siete e il prezzo si adatta di conseguenza." },
+      { q: "In quali lingue è disponibile il tour privato?", a: `Il tour privato a ${cityName} è disponibile in italiano, spagnolo, inglese e francese, secondo la disponibilità delle guide.` },
     ],
     especial: [
       { q: "Cosa include il tour del cioccolato e della birra?", a: "Il tour include la degustazione di 3 cioccolati belgi artigianali e l'assaggio di 3 birre belghe selezionate, durante una passeggiata guidata nel centro storico di Bruxelles." },
@@ -78,7 +87,12 @@ const FAQS: Record<string, Record<string, FAQ[]>> = {
       { q: "Combien de personnes y a-t-il dans le groupe?", a: "Le nombre de participants dans le groupe peut varier selon la date et le nombre de réservations. Chaque réservation peut inclure jusqu'à 7 participants ; pour un groupe plus important, une deuxième réservation peut être effectuée avec une autre adresse e-mail." },
     ],
     privado: [
-      { q: `Que comprend le tour privé à ${cityName}?`, a: `Le tour privé à ${cityName} est une visite personnalisée avec un guide exclusif pour votre groupe. L'itinéraire, la durée et le prix sont définis directement avec vous après la réservation.` },
+      { q: `Que comprend le tour privé à ${cityName} ?`, a: `Le tour privé à ${cityName} est une visite personnalisée avec un guide rien que pour votre groupe. L'itinéraire, la durée et le prix sont définis avec vous à partir de votre demande.` },
+      { q: "Combien coûte le tour privé ?", a: "Le prix dépend de la durée, du nombre de personnes et de l'itinéraire. Vous envoyez une demande avec vos informations et nous vous répondons par WhatsApp ou par e-mail avec la disponibilité et un devis." },
+      { q: "Envoyer la demande a-t-il un coût ou m'engage-t-il ?", a: "Non. C'est une demande, pas une réservation confirmée : BelgoTours vérifie la disponibilité et le prix, puis vous contacte par WhatsApp ou par e-mail avant de confirmer le tour." },
+      { q: "Peut-on personnaliser l'itinéraire ?", a: "Oui. Le tour privé s'adapte à vos centres d'intérêt : vous pouvez ajouter des musées, des quartiers précis, des pauses gourmandes ou tout autre lieu que vous souhaitez découvrir." },
+      { q: "Y a-t-il un nombre maximum de participants ?", a: "La limite de 7 personnes par réservation des free tours ne s'applique pas au tour privé : le guide est rien que pour votre groupe. Indiquez dans la demande combien d'adultes et d'enfants vous êtes ; le prix s'adapte en conséquence." },
+      { q: "Dans quelles langues le tour privé est-il proposé ?", a: `Le tour privé à ${cityName} est proposé en français, espagnol, anglais et italien, selon la disponibilité des guides.` },
     ],
     especial: [
       { q: "Que comprend le tour chocolat et bière?", a: "Le tour comprend une dégustation de 3 chocolats belges artisanaux et de 3 bières belges sélectionnées, pendant une promenade guidée dans le centre historique de Bruxelles." },
@@ -86,8 +100,122 @@ const FAQS: Record<string, Record<string, FAQ[]>> = {
   },
 };
 
+// B11 — FAQs propias de una landing concreta (`idioma:slug`), basadas en
+// consultas reales (GSC, autocompletado) y en datos verificados del tour.
+// Si no hay entrada, se usa el bloque genérico por idioma y tipo.
+const FAQS_BY_SLUG: Record<string, FAQ[]> = {
+  // B11-BEER-SPECIALS — FAQ propias (hechos del producto: 2 h 15, Grand Place → Saint-Géry, 10 paradas,
+  // bebidas no incluidas, máx. 7 por reserva). Nada importado del free tour del centro histórico.
+  'es:free-tour-cerveza-bruselas': [
+    { q: "¿Dónde empieza y dónde termina?", a: "Empieza en la Grand Place y termina en el barrio de Saint-Géry. En el email de confirmación tienes los detalles del punto de encuentro." },
+    { q: "¿Cuánto dura y por dónde pasa?", a: "Dura 2 h 15 a pie, con 10 paradas: la Maison des Brasseurs, las Galerías Saint-Hubert, Delirium Village, la Jeanneke Pis, el Théâtre Toone, los estaminets tradicionales y el entorno de la Bourse, entre otras." },
+    { q: "¿Está incluida la cerveza?", a: "No. Es un free tour cultural, no una cata: las bebidas no están incluidas. Al final, quien quiera puede acompañar al guía a un bar que recomendamos y tomar algo por su cuenta. Si buscas degustaciones incluidas, está el tour de chocolate y cerveza, que es de pago." },
+    { q: "¿Cómo funciona el pago?", a: "Reservas sin pago previo y, al terminar, cada persona hace una aportación libre al guía según su experiencia. La mayoría aporta entre 10 y 20 euros." },
+    { q: "¿En qué idioma es el tour?", a: "En español. El free tour de la cerveza también se hace en inglés y en italiano, cada uno con sus propias fechas." },
+    { q: "¿Cuántas personas pueden ir en una reserva?", a: "Hasta 7. Si sois más, podéis venir igualmente haciendo varias reservas, cada una con un email distinto." },
+    { q: "¿Qué pasa si llueve?", a: "El tour se hace con cualquier tiempo. Lleva calzado cómodo y, si hace falta, paraguas o chubasquero." },
+    { q: "¿Se puede cancelar la reserva?", a: "Sí, sin coste, desde el enlace del email de confirmación." },
+  ],
+  'en:free-tour-beer-brussels': [
+    { q: "Where does the tour start and end?", a: "It starts at the Grand Place and ends in the Saint-Géry neighbourhood. Your confirmation email has the meeting-point details." },
+    { q: "How long is it and where does it go?", a: "It lasts 2 h 15 on foot, with 10 stops, including the Maison des Brasseurs, the Royal Galleries of Saint-Hubert, Delirium Village, Jeanneke Pis, Théâtre Toone, traditional estaminets and the area around the Bourse." },
+    { q: "Is beer included?", a: "No. It is a cultural free tour, not a tasting, so drinks are not included. At the end, anyone who wants can join the guide at a bar we recommend and buy a drink there." },
+    { q: "How does payment work?", a: "You book with no upfront payment and, at the end, everyone gives the guide what they think the tour was worth. Most people give between €10 and €20." },
+    { q: "What language is the tour in?", a: "English. The free beer tour also runs in Spanish and Italian, each on its own dates." },
+    { q: "How many people can I book for?", a: "Up to 7 per booking. Larger groups can still come by making several bookings, each with a different email address." },
+    { q: "What if it rains?", a: "The tour runs in all weather. Wear comfortable shoes and bring an umbrella or raincoat if needed." },
+    { q: "Can I cancel my booking?", a: "Yes, free of charge, from the link in your confirmation email." },
+  ],
+  'it:free-tour-birra-bruxelles': [
+    { q: "Dove inizia e dove finisce?", a: "Inizia nella Grand Place e finisce nel quartiere di Saint-Géry. Nell'email di conferma trovi i dettagli del punto d'incontro." },
+    { q: "Quanto dura e dove passa?", a: "Dura 2 h 15 a piedi, con 10 tappe, tra cui la Maison des Brasseurs, le Gallerie Reali Saint-Hubert, il Delirium Village, la Jeanneke Pis, il Théâtre Toone, gli estaminet tradizionali e la zona della Bourse." },
+    { q: "La birra è inclusa?", a: "No. È un free tour culturale, non una degustazione: le consumazioni non sono incluse. Alla fine, chi vuole può seguire la guida in un locale che consigliamo e prendere qualcosa per conto suo." },
+    { q: "Come funziona il pagamento?", a: "Prenoti senza pagamento anticipato e alla fine ognuno lascia alla guida l'offerta che ritiene giusta. La maggior parte lascia tra 10 e 20 euro." },
+    { q: "In che lingua è il tour?", a: "In italiano. Il free tour della birra si fa anche in spagnolo e in inglese, ognuno con le sue date." },
+    { q: "Quante persone possono venire con una prenotazione?", a: "Fino a 7. Se siete di più potete venire comunque facendo più prenotazioni, ognuna con un indirizzo email diverso." },
+    { q: "Cosa succede se piove?", a: "Il tour si fa con qualsiasi tempo. Porta scarpe comode e, se serve, un ombrello o un impermeabile." },
+    { q: "Posso cancellare la prenotazione?", a: "Sì, gratuitamente, dal link nell'email di conferma." },
+  ],
+  // B11-BEER-SPECIALS — FAQ del especial de pago (hechos: 39 € por persona pagados al guía, 2 h 30,
+  // 3 chocolates + 3 cervezas, cerveza sólo mayores de 18, máx. 7 por reserva). Sin políticas no documentadas.
+  'es:tour-chocolate-cerveza-bruselas': [
+    { q: "¿Qué incluye el tour?", a: "La degustación de 3 chocolates belgas, la cata de 3 cervezas belgas y el guía local en español durante todo el recorrido." },
+    { q: "¿Cuánto cuesta y cuándo se paga?", a: "39 € por persona. No se paga nada al reservar: el pago se hace directamente al guía el día del tour." },
+    { q: "¿Dónde empieza y cuánto dura?", a: "Empieza en la Grand Place y dura unas 2 h 30. Termina con la cata de cervezas en un local tradicional del centro histórico. En el email de confirmación tienes los detalles del punto de encuentro." },
+    { q: "¿En qué idioma es?", a: "En español." },
+    { q: "¿Es apto para niños?", a: "La cata de cerveza es sólo para mayores de 18 años. Los menores pueden hacer el recorrido, pero no participan en la cata de cerveza." },
+    { q: "¿Hace falta saber de chocolate o de cerveza?", a: "No. El guía explica la historia, la elaboración y las características de cada producto, sin necesidad de conocimientos previos." },
+    { q: "¿Cuántas personas pueden ir en una reserva?", a: "Hasta 7. Si sois más, podéis hacer varias reservas, cada una con un email distinto." },
+    { q: "¿Se puede cancelar la reserva?", a: "Sí, desde el enlace del email de confirmación." },
+  ],
+  // B11-PRIVATE-TOURS — FAQ propia del privado de Brujas: sólo se ofrece en español (matriz del propietario).
+  'es:tour-privado-brujas': [
+    { q: "¿Qué incluye el tour privado en Brujas?", a: "Una visita a pie por Brujas con un guía en español sólo para tu grupo. El recorrido base va de la Plaza Mayor (Markt) al Minnewater, y el itinerario, la duración y el precio se definen contigo a partir de tu solicitud." },
+    { q: "¿Cuánto cuesta el tour privado?", a: "El precio depende de la duración, del número de personas y del itinerario. Envías una solicitud con tus datos y te respondemos por WhatsApp o email con la disponibilidad y el precio." },
+    { q: "¿Enviar la solicitud tiene algún coste o compromiso?", a: "No. Es una solicitud, no una reserva confirmada: BelgoTours revisa la disponibilidad y el precio y te contacta por WhatsApp o email antes de confirmar el tour." },
+    { q: "¿Se puede personalizar el itinerario?", a: "Sí. Puedes pedir más tiempo en los lugares que más te interesen, añadir otros rincones de Brujas o ajustar el ritmo del paseo." },
+    { q: "¿Hay un número máximo de personas?", a: "El límite de 7 personas por reserva de los free tours no se aplica al tour privado: el guía es sólo para tu grupo. Indica en la solicitud cuántos adultos y niños sois y el precio se ajusta a ello." },
+    { q: "¿En qué idioma es el tour privado de Brujas?", a: "En español." },
+    { q: "¿Qué diferencia hay con el free tour de Brujas?", a: "El free tour sale en los horarios de su calendario, con reserva directa y aportación libre al guía. El privado es sólo para tu grupo: eliges fecha y hora en la solicitud y recibes un presupuesto antes de confirmar." },
+  ],
+  // B11-BRUJAS-ES — FAQ propia del free tour de Brujas (datos del producto de Brujas; nada importado de Bruselas).
+  'es:free-tour-brujas': [
+    { q: "¿Dónde empieza el free tour de Brujas?", a: "En la Plaza Mayor (Markt) de Brujas, la plaza del Belfort. En el email de confirmación tienes los detalles del punto de encuentro." },
+    { q: "¿Dónde termina?", a: "En el Minnewater, el «lago del amor», junto al Beguinario y a pocos minutos a pie de la estación de tren de Brujas." },
+    { q: "¿Cuánto dura y por dónde pasa?", a: "Dura 2 h 15 a pie. Empieza en la Plaza Mayor y termina en el Minnewater, con 11 paradas; entre ellas, el Burg, el muelle del Rozenhoedkaai, la Iglesia de Nuestra Señora y el Beguinario. El orden completo está en el itinerario de esta página." },
+    { q: "¿Puedo hacerlo si voy a Brujas en el día desde Bruselas?", a: "Sí. El tour empieza en la Plaza Mayor y termina cerca de la estación de tren, así que encaja en una excursión de un día. Elige un horario del calendario que te deje margen con el tren." },
+    { q: "¿Qué fechas hay disponibles?", a: "Las fechas y horarios disponibles aparecen en el calendario de esta página." },
+    { q: "¿Qué es un free tour y hay que pagar algo por adelantado?", a: "Es una visita guiada a pie sin precio fijo. Reservar no tiene coste y no se paga nada por adelantado: al final cada persona hace una aportación libre al guía según su experiencia." },
+    { q: "¿Cuánto se suele aportar?", a: "No hay un importe fijo. Como referencia, la mayoría de los viajeros aporta entre 10 y 20 € por persona." },
+    { q: "¿Cuántas personas pueden ir en una reserva?", a: "Cada reserva admite hasta 7 personas. Si sois más, podéis venir igualmente: haced varias reservas, cada una con un email distinto (por ejemplo, un grupo de 20 hace tres reservas: 7 + 7 + 6)." },
+    { q: "¿Qué pasa si llueve?", a: "El tour se hace con cualquier tiempo. Trae calzado cómodo y, si el día lo pide, paraguas o chubasquero." },
+    { q: "¿Se puede cancelar la reserva?", a: "Sí, sin coste, desde el enlace del email de confirmación, hasta la hora de inicio del tour." },
+  ],
+  // B11-IT-FREE-TOUR — FAQ propia de la ficha IT (investigación IT propia, no traducción).
+  'it:free-tour-bruxelles': [
+    { q: "Dove inizia il free tour e come riconosco la guida?", a: "Sulla Grand Place di Bruxelles. Cerca la guida con l'ombrello giallo di BelgoTours. Nell'email di conferma trovi il link alla mappa del punto d'incontro." },
+    { q: "Dove finisce il tour?", a: "Al Mont des Arts, il belvedere sul centro storico, a pochi minuti a piedi dalla stazione Centrale (Gare Centrale) e dalla Grand Place." },
+    { q: "Quanto dura il tour e cosa si vede?", a: "2 h 15 a piedi, dalla Grand Place al Mont des Arts, con 13 tappe tra cui le Gallerie Reali Saint-Hubert, il Manneken Pis, il Sablon e il belvedere del Palazzo di Giustizia. L'ordine completo è nell'itinerario di questa pagina." },
+    { q: "Si entra in musei o monumenti?", a: "Nessun museo: il Palazzo di Giustizia, il GardeRobe MannekenPis, l'antico Palazzo di Coudenberg e il Museo degli Strumenti Musicali si spiegano dall'esterno. A Notre-Dame du Sablon entriamo quando è aperta e le condizioni lo permettono." },
+    { q: "Il tour è davvero in italiano?", a: "Sì, questo tour è guidato in italiano. BelgoTours propone lo stesso percorso anche in spagnolo e in inglese, come tour separati." },
+    { q: "In che orari si svolge?", a: "Gli orari in italiano disponibili per ogni giorno sono nel calendario di questa pagina." },
+    { q: "È davvero gratis? Come si paga?", a: "Prenotare non costa nulla e non si paga niente in anticipo. Alla fine ognuno lascia alla guida un'offerta libera, in base alla propria esperienza." },
+    { q: "Quanto si lascia di solito?", a: "Non c'è un importo fisso. Come riferimento, la maggior parte dei viaggiatori lascia tra 10 e 20 € a persona." },
+    { q: "Può partecipare un gruppo numeroso?", a: "Sì. Ogni prenotazione è per un massimo di 7 persone: i gruppi più grandi fanno più prenotazioni, ciascuna con un indirizzo email diverso. Per esempio, un gruppo di 20 persone fa tre prenotazioni (7 + 7 + 6)." },
+    { q: "E se piove?", a: "Il tour si svolge con qualsiasi tempo. Indossa scarpe comode e porta un ombrello o un impermeabile se serve." },
+    { q: "Posso cancellare la prenotazione?", a: "Sì, gratuitamente, dal link nell'email di conferma, fino all'orario di inizio del tour." },
+  ],
+  // B11-EN-FREE-TOUR — FAQ propia de la ficha EN (investigación EN propia, no traducción).
+  'en:free-tour-brussels': [
+    { q: "Where does the tour start, and how do I find the guide?", a: "On the Grand Place in Brussels. Look for the guide with the yellow BelgoTours umbrella. Your confirmation email includes a map link to the meeting point." },
+    { q: "Where does the tour finish?", a: "At the Mont des Arts, the viewpoint over the old town, a few minutes' walk from Brussels Central Station and the Grand Place." },
+    { q: "How long is the tour, and what does it cover?", a: "2 hours 15 minutes on foot, from the Grand Place to the Mont des Arts, with 13 stops including the Galeries Royales Saint-Hubert, Manneken Pis, the Sablon and the viewpoint by the Palace of Justice. The full order is in the itinerary on this page." },
+    { q: "Do we go inside any museums or buildings?", a: "No museums: the Palace of Justice, the GardeRobe MannekenPis, the former Coudenberg Palace and the Musical Instruments Museum are explained from outside. At Notre-Dame du Sablon, we go inside when it's open and conditions allow." },
+    { q: "Is the tour in English?", a: "Yes, this tour is guided in English. BelgoTours also runs the same route as separate tours in Spanish and Italian." },
+    { q: "What times does the tour run?", a: "There are morning and afternoon departures. The calendar on this page shows the available times for each day." },
+    { q: "Is it really free? How does paying work?", a: "Booking costs nothing and there is nothing to pay upfront. At the end, each person pays the guide what they think the tour was worth." },
+    { q: "How much do people usually give?", a: "There is no fixed amount. As a reference, most travellers give between €10 and €20 per person." },
+    { q: "Can a large group join?", a: "Yes. Each booking takes up to 7 people, so larger groups make several bookings, each with a different email address. For example, a group of 20 makes three bookings (7 + 7 + 6)." },
+    { q: "What if it rains?", a: "The tour runs in all weather. Wear comfortable shoes and bring an umbrella or raincoat if needed." },
+    { q: "Can I cancel my booking?", a: "Yes, free of charge, using the link in your confirmation email, up to the start time of the tour." },
+  ],
+  'es:free-tour-bruselas': [
+    { q: "¿Dónde empieza el free tour y cómo reconozco al guía?", a: "En la Grand Place de Bruselas. Busca al guía con el paraguas amarillo y la bandera de España. En el email de confirmación tienes el enlace al mapa del punto de encuentro." },
+    { q: "¿Dónde termina el free tour?", a: "En el Mont des Arts, el mirador sobre el casco histórico, a pocos minutos a pie de la Gare Centrale y de la Grand Place." },
+    { q: "¿Cuánto dura el free tour y por dónde pasa?", a: "Dura 2 h 15 a pie. Empieza en la Grand Place y termina en el Mont des Arts, con 13 paradas; entre ellas, las Galerías Reales Saint-Hubert, el Manneken Pis, el Sablon y el mirador del Palacio de Justicia. El orden completo está en el itinerario de esta página." },
+    { q: "¿Se entra en algún museo o monumento?", a: "En el free tour no se entra en ningún museo: el Palacio de Justicia, la GardeRobe MannekenPis, el antiguo Palacio de Coudenberg y el Museo de Instrumentos Musicales se explican desde fuera. En Notre-Dame du Sablon, cuando está abierta y las condiciones lo permiten, entramos a conocer su interior." },
+    { q: "¿Hay free tour en español por la tarde?", a: "Sí. El calendario de reserva de esta página muestra las salidas disponibles de cada día, de mañana y de tarde." },
+    { q: "¿Qué es un free tour y hay que pagar algo por adelantado?", a: "Es una visita guiada a pie sin precio fijo. Reservar no tiene coste y no se paga nada por adelantado: al final del recorrido cada persona hace una aportación libre al guía según su experiencia." },
+    { q: "¿Cuánto se suele dar de propina en un free tour?", a: "No hay un importe fijo: cada persona aporta lo que considere según su experiencia. Como referencia, la mayoría de los viajeros aporta entre 10 y 20 € por persona." },
+    { q: "¿Cuántas personas pueden ir en una reserva?", a: "Cada reserva admite hasta 7 participantes, niños incluidos. Si sois más, podéis hacer otra reserva con un segundo email." },
+    { q: "¿Qué pasa si llueve?", a: "El tour se realiza con cualquier clima. Te recomendamos llevar calzado cómodo y, si el tiempo lo requiere, un paraguas o chubasquero." },
+    { q: "¿Se puede cancelar la reserva?", a: "Sí, la cancelación es gratuita. Puedes cancelar desde el enlace del email de confirmación hasta la hora de inicio del tour." },
+  ],
+};
+
 const safeLang = ['es','en','it','fr'].includes(lang) ? lang : 'es';
-const faqList = FAQS[safeLang]?.[tourType] || FAQS['es']?.[tourType] || [];
+const faqList = (slug && FAQS_BY_SLUG[`${safeLang}:${slug}`])
+  || FAQS[safeLang]?.[tourType] || FAQS['es']?.[tourType] || [];
 
 // Schema FAQ para Google
 const faqSchema = {
@@ -102,10 +230,10 @@ const faqSchema = {
 ---
 
 {faqList.length > 0 && (
-  <section class="py-14 bg-white border-t border-neutral-100">
+  <section class="bt-section bg-white border-t border-neutral-100">
     <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
     <div class="max-w-3xl mx-auto px-4">
-      <h2 class="text-2xl md:text-3xl font-bold text-neutral-900 mb-8">
+      <h2 class="bt-h2 mb-6 md:mb-8">
         {lang === 'en' ? 'Frequently Asked Questions' :
          lang === 'it' ? 'Domande Frequenti' :
          lang === 'fr' ? 'Questions Fréquentes' :
