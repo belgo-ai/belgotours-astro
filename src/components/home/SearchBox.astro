@@ -453,13 +453,14 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
     align-items: center;
     justify-content: space-between;
     gap: 0.375rem;
-    border: 2px solid #d4d4d4;
+    /* B11 polish: borde ≥ 3:1 (antes #d4d4d4, 1,5:1), el mismo gris que los campos de formulario */
+    border: 2px solid #8a8f98;
     background: #fff;
     color: #262626;
     transition: border-color .15s, background-color .15s, color .15s;
   }
   .sb-choice:hover {
-    border-color: #a3a3a3;
+    border-color: #4b5563;
   }
   .sb-choice[aria-pressed="true"] {
     border-color: #0a0a0a;
@@ -500,7 +501,7 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
   @media (max-width: 639.98px) {
     .sb-step-num { display: none; }
     .sb-step-title { margin-bottom: 0.375rem; font-size: 0.6875rem; letter-spacing: 0.06em; }
-    #sb-step-city { padding: 0.75rem 0.75rem 0.25rem !important; }
+    #sb-step-city { padding: 0.75rem !important; } /* B11 polish: mismo aire abajo que arriba (antes 4 px) */
     #sb-step-lang { padding: 0.5rem 0.75rem 0.75rem !important; }
     #sb-step-tours { padding: 0.75rem !important; margin-top: 0.625rem; }
     #sb-cities .city-btn { padding: 0.5rem 0.875rem; min-height: 2.75rem; border-radius: 9999px; }
