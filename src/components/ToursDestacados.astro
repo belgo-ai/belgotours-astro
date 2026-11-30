@@ -893,6 +893,7 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
 
 <style>
   .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+  [data-filters] { scroll-margin-top: calc(var(--bt-header-h, 5rem) + 0.5rem); }
   .scrollbar-hide::-webkit-scrollbar { display: none; }
   .line-clamp-2 {
     display: -webkit-box;
@@ -950,6 +951,23 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
       // el carrusel vuelve al principio: sin posición de desplazamiento obsoleta tras filtrar
       const track = document.querySelector("#tours .tour-card")?.parentElement;
       if (track) track.scrollLeft = 0;
+      // B11 HOME_FILTER_RESULTS_FOCUS (< 1024 px): si la primera tarjeta filtrada no se ve bien
+      // (< 85 %), un único desplazamiento lleva la fila de filtros bajo la cabecera fija para que
+      // filtro + resultados se vean juntos. Si ya se ve, no se mueve nada. Sin tocar el foco.
+      if (window.matchMedia("(max-width: 1023.98px)").matches) {
+        const first = [...tourCards].find((card) => !card.classList.contains("hidden"));
+        if (first) {
+          const hdr = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bt-header-h")) || 80;
+          const r = first.getBoundingClientRect();
+          const shown = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, hdr)) / Math.max(1, r.height);
+          if (shown < 0.85) {
+            document.querySelector("#tours [data-filters]")?.scrollIntoView({
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+              block: "start",
+            });
+          }
+        }
+      }
 
       // Filtrado
       tourCards.forEach(card => {
