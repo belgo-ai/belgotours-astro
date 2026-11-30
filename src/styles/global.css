@@ -510,7 +510,12 @@ body.no-scroll #aiFloatingButton { visibility: hidden; }
    ========================= */
 #bookingForm .bt-steps-body { background: #f3f6fa; }
 /* el fondo llega a los bordes del panel (panel-content tiene 1rem de padding lateral) */
-.booking-panel .panel-content #bookingForm .bt-steps-body { margin-inline: -1rem; padding-bottom: 1.5rem; }
+/* ≤768 px la barra «Continuar» es fixed: se conserva el hueco original (pb-28) para que el final del
+   contenido (horarios, último campo, casilla) no quede debajo. Desde 769 px la barra es sticky. */
+.booking-panel .panel-content #bookingForm .bt-steps-body { margin-inline: -1rem; padding-bottom: 7rem; }
+@media (min-width: 769px) {
+  .booking-panel .panel-content #bookingForm .bt-steps-body { padding-bottom: 1.5rem; }
+}
 #step2 .bt-form-surface { margin-inline: 0 !important; }
 #bookingForm .calendar-2026,
 #step1 .bt-reveal-participants,

@@ -415,15 +415,15 @@ const lastDate = fechasDisponibles[fechasDisponibles.length - 1] ?? firstDate;
         type="button"
         id="calendarPrevMonth"
         aria-label={texts.prevMonth}
-        class="w-10 h-10 rounded-full flex items-center justify-center text-lg text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-      >‹</button>
-      <span id="calendarMonthLabel" class="font-semibold text-gray-800 text-sm capitalize"></span>
+        class="bt-cal-nav w-11 h-11 rounded-full flex items-center justify-center border-2 border-gray-900 text-gray-900 bg-white hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white"
+      ><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <span id="calendarMonthLabel" class="font-bold text-gray-900 text-base capitalize" aria-live="polite"></span>
       <button
         type="button"
         id="calendarNextMonth"
         aria-label={texts.nextMonth}
-        class="w-10 h-10 rounded-full flex items-center justify-center text-lg text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent"
-      >›</button>
+        class="bt-cal-nav w-11 h-11 rounded-full flex items-center justify-center border-2 border-gray-900 text-gray-900 bg-white hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-white"
+      ><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
     <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
     <div class="flex items-center gap-3 mt-3 pt-3 border-t border-gray-100 text-[11px] text-gray-500">
@@ -837,7 +837,9 @@ function renderCalendarGrid() {
     const isPast = iso < todayStr;
     const isAvailable = !isPast && validDates.has(iso);
     const isToday = iso === todayStr;
-    const isSelected = iso === fechaPicker.value;
+    // B11 BOOKING_MOBILE_CRO: sólo se marca como elegida tras una elección explícita del visitante
+    // (el estado interno arranca con la primera fecha, pero no hay fecha preseleccionada en la UI).
+    const isSelected = iso === fechaPicker.value && !!(window as any).__btDateSelected;
 
     const btn = document.createElement("button");
     btn.type = "button";
@@ -851,14 +853,14 @@ function renderCalendarGrid() {
     if (isToday) btn.setAttribute("aria-current", "date");
 
     const base =
-      "calendar-day relative h-10 w-full rounded-lg text-sm flex items-center justify-center transition";
+      "calendar-day relative h-11 w-full rounded-lg text-[15px] flex items-center justify-center transition";
 
     if (isSelected) {
       btn.className = `${base} bg-gray-900 text-white font-bold`;
     } else if (isAvailable) {
-      btn.className = `${base} bg-white text-gray-900 font-medium border border-gray-200 hover:border-yellow-400 hover:bg-yellow-50 cursor-pointer`;
+      btn.className = `${base} bg-white text-gray-900 font-semibold border border-gray-300 hover:border-gray-900 cursor-pointer`;
     } else {
-      btn.className = `${base} text-gray-300 cursor-not-allowed`;
+      btn.className = `${base} text-gray-400 cursor-not-allowed`;
       btn.disabled = true;
     }
 
@@ -966,6 +968,15 @@ if (toggleBtn instanceof HTMLButtonElement) {
       // Popover: que quede entero a la vista dentro del panel de reserva
       if (calendarPopoverMQ.matches) {
         calendarPanel?.scrollIntoView({ block: "nearest", behavior: "auto" });
+      } else {
+        // B11 BOOKING_MOBILE_CRO: en móvil el calendario se abre en línea y quedaba cortado por la
+        // barra inferior. Un único ajuste dentro del panel: el botón «Cerrar calendario» y el
+        // calendario completo a la vista. Sin mover el foco.
+        const pc = toggleBtn.closest(".panel-content") as HTMLElement | null;
+        if (pc) {
+          const top = toggleBtn.getBoundingClientRect().top - pc.getBoundingClientRect().top + pc.scrollTop - 8;
+          pc.scrollTo({ top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        }
       }
     }
   });

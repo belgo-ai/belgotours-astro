@@ -300,23 +300,16 @@ bookingErrorBackBtn?.addEventListener("click", () => {
     setTimeout(() => {
       const panel = document.querySelector(".panel-content");
       if (panel) {
-        // Scroll al top del panel primero
-        panel.scrollTo({ top: 0, behavior: scrollBehavior() });
-        // Luego al primer campo vacío del paso activo
-        setTimeout(() => {
-          const activeStep = document.querySelector(".booking-step.active") as HTMLElement | null;
-          // BOOKING-UX-02: en el paso 3 (sin campos de texto) el título del
-          // paso queda arriba, con resumen, términos y "Confirmar" a la vista
-          const firstInput = stepNumber === 3
-            ? activeStep
-            : activeStep?.querySelector("input:not([type='hidden']):not([type='checkbox'])") as HTMLElement | null;
-          if (firstInput && panel) {
-            const offset = firstInput.getBoundingClientRect().top
-              - panel.getBoundingClientRect().top
-              + panel.scrollTop - (stepNumber === 3 ? 16 : 80);
-            panel.scrollTo({ top: Math.max(0, offset), behavior: scrollBehavior() });
-          }
-        }, 300);
+        // B11 BOOKING_MOBILE_CRO: un único ajuste por «Continuar»: el inicio del paso (título +
+        // resumen; en el paso 2 también los primeros campos) queda arriba del panel. Antes había dos
+        // movimientos (arriba y luego al primer campo) y el título del paso quedaba fuera de la vista.
+        const activeStep = document.querySelector(".booking-step.active") as HTMLElement | null;
+        if (activeStep) {
+          const offset = activeStep.getBoundingClientRect().top
+            - panel.getBoundingClientRect().top
+            + panel.scrollTop - 16;
+          panel.scrollTo({ top: Math.max(0, offset), behavior: scrollBehavior() });
+        }
       } else {
         bookingRoot.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
       }
