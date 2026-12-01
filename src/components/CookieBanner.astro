@@ -237,13 +237,18 @@ const c = t[lang] || t.en;
 
   const canModal = typeof banner.showModal === "function";
   let returnFocus = null;
+  // XB-INCIDENT-01 — con "Bloquear todas las cookies" (Safari, Brave,
+  // Chrome) el mero acceso a localStorage lanza SecurityError: la
+  // elección se guarda en memoria para esta página y el banner se cierra
+  // igual (en la siguiente página se volverá a preguntar).
+  let memoryPrefs = null;
 
   function readPrefs() {
     try {
       const raw = localStorage.getItem(COOKIE_KEY);
-      return raw ? JSON.parse(raw) : null;
+      return raw ? JSON.parse(raw) : memoryPrefs;
     } catch (e) {
-      return null;
+      return memoryPrefs;
     }
   }
 
@@ -283,6 +288,9 @@ const c = t[lang] || t.en;
     // El foco entra en el diálogo (no en "Aceptar"): el lector de
     // pantalla anuncia título y texto antes que las opciones
     d.focus({ preventScroll: true });
+    // XB-INCIDENT-01: oculto por un bloqueador → no dejar la página inerte
+    releaseIfHidden();
+    requestAnimationFrame(releaseIfHidden);
   }
 
   function closeDialog(d) {
@@ -291,6 +299,39 @@ const c = t[lang] || t.en;
     d.dataset.intentional = "1";
     if (canModal) d.close();
     else d.removeAttribute("open");
+  }
+
+  // XB-INCIDENT-01 — los bloqueadores de avisos de cookies (Brave Shields
+  // por defecto, bloqueadores de contenido de Safari, listas "annoyances")
+  // ocultan #cookie-banner con display:none, pero el <dialog> sigue abierto
+  // en modo modal: resto de la página inerte, <html> sin scroll y gestos
+  // táctiles anulados → web "congelada" sin nada visible que pulsar.
+  // Si un diálogo abierto no se está pintando, se libera el bloqueo sin
+  // guardar decisión (analytics sigue denegado; el banner se reintenta en
+  // la siguiente página). Comprobación por renderizado real, no por
+  // navegador: también cubre cualquier otro bloqueador o CSS de usuario.
+  const isRendered = (d) =>
+    d.getClientRects().length > 0 && getComputedStyle(d).visibility !== "hidden";
+
+  function releaseIfHidden() {
+    let released = false;
+    for (const d of [banner, panel]) {
+      if (isOpen(d) && !isRendered(d)) {
+        closeDialog(d);
+        released = true;
+      }
+    }
+    if (released) finish();
+  }
+
+  // Los filtros cosméticos pueden aplicarse después de abrir: el
+  // observador detecta el paso a 0×0 en cualquier momento.
+  if (typeof ResizeObserver === "function") {
+    const ro = new ResizeObserver(() => {
+      if (anyOpen()) releaseIfHidden();
+    });
+    ro.observe(banner);
+    ro.observe(panel);
   }
 
   function finish() {
@@ -378,7 +419,12 @@ const c = t[lang] || t.en;
   }
 
   function save(prefs) {
-    localStorage.setItem(COOKIE_KEY, JSON.stringify(prefs));
+    memoryPrefs = prefs;
+    try {
+      localStorage.setItem(COOKIE_KEY, JSON.stringify(prefs));
+    } catch (e) {
+      // almacenamiento bloqueado o lleno: la decisión vale para esta página
+    }
     closeDialog(banner);
     closeDialog(panel);
     finish();
