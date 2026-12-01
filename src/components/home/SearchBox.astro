@@ -53,6 +53,15 @@ const LANG_META: Record<string, { label: string; flag: string }> = {
   fr: { label: "Français", flag: "🇫🇷" },
 };
 
+// HOME-CRO-MOBILE-01 — botón para reabrir ciudad/idioma tras la elección (UI, no texto SEO)
+const CHANGE: Record<string, { label: string; aria: string }> = {
+  es: { label: "Cambiar", aria: "Cambiar ciudad o idioma" },
+  en: { label: "Change", aria: "Change city or language" },
+  it: { label: "Cambia", aria: "Cambia città o lingua" },
+  fr: { label: "Modifier", aria: "Modifier la ville ou la langue" },
+  pt: { label: "Alterar", aria: "Alterar cidade ou idioma" },
+};
+
 const ALL_LANGS = ["es", "en", "it", "fr"] as const;
 const ALL_CITIES = ["brussels", "bruges", "antwerp", "leuven"] as const;
 
@@ -120,11 +129,15 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
   </div>
 
   <!-- PASO 3: TOURS (sin botón intermedio) -->
-  <div id="sb-step-tours" class="px-4 pt-3 pb-3.5 sm:p-5 bg-neutral-50 border-t border-neutral-200 lg:col-span-2">
+  <div id="sb-step-tours" tabindex="-1" role="group" aria-labelledby="sb-tours-lbl" class="px-4 pt-3 pb-3.5 sm:p-5 bg-neutral-50 border-t border-neutral-200 lg:col-span-2">
     <div class="sb-step-title">
       <span class="sb-step-num" aria-hidden="true">3</span>
-      <span class="sb-lbl-desk">{t.toursLabel}</span><span class="sb-lbl-mob">{m.tours}</span>
+      <span class="sb-lbl-desk">{t.toursLabel}</span><span class="sb-lbl-mob" id="sb-tours-lbl">{m.tours}</span>
+      <!-- HOME-CRO-MOBILE-01: <1024 px, tras elegir ciudad + idioma el selector se compacta;
+           «Cambiar» lo vuelve a abrir (sólo móvil/tablet; oculto en escritorio) -->
+      <button type="button" id="sb-change" class="sb-change" aria-controls="sb-step-city sb-step-lang" aria-expanded="false" aria-label={CHANGE[lang]?.aria ?? CHANGE.es.aria} hidden>{CHANGE[lang]?.label ?? CHANGE.es.label}</button>
     </div>
+    <p id="sb-ctx-note" class="sb-ctx-note" hidden></p>
     <div id="sb-results" class="flex flex-col gap-1.5 sm:gap-2">
       <!-- inyectado por JS -->
     </div>
@@ -196,23 +209,52 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
     stepTours.classList.toggle("sb-has-ctx", !!ok);
   }
   const show = (el, on) => { if (el) el.style.display = on ? "" : "none"; };
+  // HOME-CRO-MOBILE-01 — <1024 px: con ciudad + idioma ya elegidos, los pasos 1 y 2 se compactan
+  // (el contexto ya lo dice «Tours en Bruselas en español») y «Cambiar» los reabre. Sin almacenamiento:
+  // el estado vive en la página. Escritorio (≥1024) sin cambios.
+  const stepCity = document.getElementById("sb-step-city");
+  const changeBtn = document.getElementById("sb-change");
+  const ctxNote = document.getElementById("sb-ctx-note");
+  let editing = false;
   function syncStage() {
     if (!mq.matches) {
       root.removeAttribute("data-stage");
-      show(stepLang, true); show(stepTours, true); show(langChips, true);
+      root.classList.remove("sb-compact");
+      show(stepCity, true); show(stepLang, true); show(stepTours, true); show(langChips, true);
       resolvedEl.hidden = true;
+      if (changeBtn) changeBtn.hidden = true;
+      if (ctxNote) ctxNote.hidden = true;
       return;
     }
     const stage = !selectedCity ? "city" : !selectedLang ? "lang" : "tours";
+    if (stage !== "tours") editing = false;
+    const compact = stage === "tours" && !editing;
     root.setAttribute("data-stage", stage);
-    show(stepLang, stage !== "city");
+    root.classList.toggle("sb-compact", compact);
+    show(stepCity, !compact);
+    show(stepLang, stage !== "city" && !compact);
     show(stepTours, stage === "tours");
     const single = selectedCity && langsFor(selectedCity).length === 1;
     show(langChips, !single);
-    if (single && selectedLang) {
-      resolvedEl.textContent = (RESOLVED[lang] || RESOLVED.en).replace("{l}", (LANG_NAME[lang] || LANG_NAME.en)[selectedLang] || selectedLang).replace("{c}", t.cities[selectedCity] || selectedCity);
-      resolvedEl.hidden = false;
-    } else resolvedEl.hidden = true;
+    const resolvedText = single && selectedLang
+      ? (RESOLVED[lang] || RESOLVED.en).replace("{l}", (LANG_NAME[lang] || LANG_NAME.en)[selectedLang] || selectedLang).replace("{c}", t.cities[selectedCity] || selectedCity)
+      : "";
+    resolvedEl.textContent = resolvedText;
+    resolvedEl.hidden = !resolvedText;
+    // en modo compacto, la explicación del idioma único (Brujas) se conserva junto a los resultados
+    if (ctxNote) { ctxNote.textContent = compact ? resolvedText : ""; ctxNote.hidden = !(compact && resolvedText); }
+    if (changeBtn) {
+      changeBtn.hidden = stage !== "tours";
+      changeBtn.setAttribute("aria-expanded", String(stage === "tours" && !compact));
+    }
+  }
+  // Si el control con el foco desaparece al compactar, el foco pasa al bloque de resultados
+  // (el lector anuncia «Tours en Bruselas en español»), nunca al <body>.
+  function keepFocus(prev) {
+    if (!mq.matches || !prev || !root.classList.contains("sb-compact")) return;
+    if ((stepCity.contains(prev) || stepLang.contains(prev)) && document.activeElement !== prev) {
+      stepTours.focus({ preventScroll: true });
+    } else if (prev.getClientRects().length === 0) stepTours.focus({ preventScroll: true });
   }
 
   // B11-HOME-CRO — idiomas de tour reales por ciudad (derivados del catálogo real): nunca se
@@ -323,7 +365,14 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
         // resultados («Tours en Bruselas en español») sube bajo la cabecera fija (scroll-margin con
         // --bt-header-h). Un movimiento por elección final; sin tocar el foco.
         if (mq.matches) {
-          if (results.querySelector(".sb-tour-card")) stepTours.scrollIntoView({ behavior: (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), block: "start" });
+          // HOME-CRO-MOBILE-01: con el selector compactado los resultados suelen quedar ya a la vista
+          // (sin salto); sólo se desplaza si la primera tarjeta no se ve entera bajo la cabecera.
+          const first = results.querySelector(".sb-tour-card");
+          if (first) {
+            const r = first.getBoundingClientRect();
+            const hdr = document.getElementById("siteHeader")?.getBoundingClientRect().bottom || 0;
+            if (r.top < hdr || r.bottom > window.innerHeight) stepTours.scrollIntoView({ behavior: (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), block: "start" });
+          }
           return;
         }
         stepTours.scrollIntoView({ behavior: (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), block: "nearest" });
@@ -340,7 +389,10 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
       btn.setAttribute("aria-pressed", "true");
 
       syncLangs();
+      // Editando: una ciudad con idioma único completa la elección; si no, se sigue editando (idioma)
+      if (langAuto) editing = false;
       syncStage();
+      keepFocus(btn);
       track("home_discovery_filter", { filter: "city", value: selectedCity });
       renderTours(!!selectedLang);
 
@@ -359,10 +411,23 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
       btn.setAttribute("aria-pressed", "true");
 
       langAuto = false;
+      editing = false;
       syncStage();
+      keepFocus(btn);
       track("home_discovery_filter", { filter: "tour_language", value: selectedLang });
       renderTours();
     });
+  });
+
+  // «Cambiar»: reabre ciudad + idioma con la elección actual marcada; volver a pulsarlo lo cierra
+  changeBtn?.addEventListener("click", () => {
+    editing = !editing;
+    syncStage();
+    if (editing) {
+      const pressed = stepCity.querySelector('.city-btn[aria-pressed="true"]') || stepCity.querySelector(".city-btn");
+      pressed?.focus({ preventScroll: true });
+      stepCity.scrollIntoView({ behavior: (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"), block: "nearest" });
+    }
   });
 
   // Init — idiomas válidos de la ciudad por defecto; si ya hay idioma preseleccionado, renderizar
@@ -540,6 +605,22 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
     font-weight: 600;
   }
   .sb-lang-resolved[hidden] { display: none; }
+  /* HOME-CRO-MOBILE-01 — selector compactado tras la elección (sólo <1024 px) */
+  #sb-step-tours:focus { outline: none; }
+  .sb-change[hidden], .sb-ctx-note[hidden] { display: none; }
+  @media (max-width: 1023.98px) {
+    .sb-change {
+      margin-left: auto; flex-shrink: 0; min-height: 2.75rem; min-width: 2.75rem; padding: 0 0.875rem;
+      border: 1.5px solid #111827; border-radius: 9999px; background: #fff; color: #111827;
+      font-size: 0.875rem; font-weight: 600; text-transform: none; letter-spacing: 0;
+    }
+    .sb-change:hover { background: #f3f4f6; }
+    .sb-change:focus-visible { outline: 2px solid #0a0a0a; outline-offset: 2px; box-shadow: 0 0 0 5px #facc15; }
+    #sb-root.sb-compact #sb-step-tours { margin-top: 0; }
+    #sb-root.sb-compact #sb-step-tours .sb-step-title { margin-bottom: 0.5rem; }
+    .sb-ctx-note { margin: -0.125rem 0 0.5rem; font-size: 0.8125rem; color: #374151; }
+  }
+  @media (min-width: 1024px) { .sb-change, .sb-ctx-note { display: none !important; } }
   @media (max-width: 1023.98px) {
     #sb-step-tours.sb-has-ctx .sb-step-title {
       text-transform: none;
