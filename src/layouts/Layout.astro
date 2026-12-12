@@ -17,9 +17,32 @@ interface Props {
   // currentLang de la URL y no lo usa, pero el tipo debe reflejar el
   // uso real para no generar falsos errores de tipo (B09 Gate 11).
   lang?: string;
+  // SOCIAL-SHARE-PREVIEWS-01 — imagen social propia de la página (p. ej. la
+  // portada real de un tour). Sin ella se usa el fallback global del sitio.
+  socialImage?: {
+    url: string;
+    width?: number | null;
+    height?: number | null;
+    alt?: string;
+    type?: string | null;
+  } | null;
 }
 
-const { title, description, canonical: canonicalProp, noindex = false } = Astro.props;
+const { title, description, canonical: canonicalProp, noindex = false, socialImage } = Astro.props;
+
+// SOCIAL-SHARE-PREVIEWS-01 — una sola fuente para og:image y twitter:image.
+// Sólo se aceptan URLs https absolutas (los crawlers sociales no resuelven
+// rutas relativas); si no, fallback global (foto real ya publicada en Home).
+const SOCIAL_FALLBACK = {
+  url: "https://belgotours.com/images/ToursDestacados/free-tour-espanol-bruselas-belgotours.webp",
+  width: 680,
+  height: 450,
+  alt: undefined as string | undefined,
+  type: "image/webp" as string | null | undefined,
+};
+const ogImage = socialImage?.url && /^https:\/\//.test(socialImage.url)
+  ? { ...socialImage, width: socialImage.width || null, height: socialImage.height || null }
+  : SOCIAL_FALLBACK;
 const currentUrl = Astro.url.pathname;
 const currentLang = currentUrl.split("/")[1] || "es";
 // Canonical automático — usa el prop si existe, sino construye desde la URL actual
@@ -144,14 +167,18 @@ const xDefaultHref: string | null = isHomePage
          imagen rota. Sustituido por una foto real ya en vivo en Home
          (Grand Place + paraguas amarillo BelgoTours real), sin
          inventar ni generar nada nuevo. -->
-    <meta property="og:image" content="https://belgotours.com/images/ToursDestacados/free-tour-espanol-bruselas-belgotours.webp" />
-    <meta property="og:image:width" content="680" />
-    <meta property="og:image:height" content="450" />
+    <meta property="og:image" content={ogImage.url} />
+    <meta property="og:image:secure_url" content={ogImage.url} />
+    {ogImage.type && <meta property="og:image:type" content={ogImage.type} />}
+    {ogImage.width && ogImage.height && <meta property="og:image:width" content={String(ogImage.width)} />}
+    {ogImage.width && ogImage.height && <meta property="og:image:height" content={String(ogImage.height)} />}
+    {ogImage.alt && <meta property="og:image:alt" content={ogImage.alt} />}
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content="https://belgotours.com/images/ToursDestacados/free-tour-espanol-bruselas-belgotours.webp" />
+    <meta name="twitter:image" content={ogImage.url} />
+    {ogImage.alt && <meta name="twitter:image:alt" content={ogImage.alt} />}
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 

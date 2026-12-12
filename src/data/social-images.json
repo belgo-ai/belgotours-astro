@@ -1,0 +1,113 @@
+{
+  "_generator": "reports/SOCIAL-SHARE-PREVIEWS/tools/build-social-images.mjs",
+  "_ratio": 1.905,
+  "free_tour_bruxelles_it_acc4ecc277": {
+    "file": "/images/social/free_tour_bruxelles_it_acc4ecc277-social-1200x630.jpg",
+    "width": 1200,
+    "height": 630,
+    "type": "image/jpeg",
+    "bytes": 94697,
+    "focusY": 0.05,
+    "source": {
+      "url": "https://api.belgotours.com/uploads/free_tour_bruxelles_it_acc4ecc277.webp",
+      "width": 2400,
+      "height": 1800,
+      "keptHeightPct": 70
+    },
+    "urls": [
+      "/es/tours/free-tour-bruselas",
+      "/en/tours/free-tour-brussels",
+      "/it/tours/free-tour-bruxelles"
+    ]
+  },
+  "free_tour_brujas_es_8022874d2f": {
+    "file": "/images/social/free_tour_brujas_es_8022874d2f-social-1200x630.jpg",
+    "width": 1200,
+    "height": 630,
+    "type": "image/jpeg",
+    "bytes": 137363,
+    "focusY": 0.5,
+    "source": {
+      "url": "https://api.belgotours.com/uploads/free_tour_brujas_es_8022874d2f.webp",
+      "width": 2400,
+      "height": 1800,
+      "keptHeightPct": 70
+    },
+    "urls": [
+      "/es/tours/free-tour-brujas"
+    ]
+  },
+  "free_tour_cerveza_bruselas_belgotours_faf383f165": {
+    "file": "/images/social/free_tour_cerveza_bruselas_belgotours_faf383f165-social-800x420.jpg",
+    "width": 800,
+    "height": 420,
+    "type": "image/jpeg",
+    "bytes": 55667,
+    "focusY": 0.5,
+    "source": {
+      "url": "https://api.belgotours.com/uploads/free_tour_cerveza_bruselas_belgotours_faf383f165.webp",
+      "width": 800,
+      "height": 533,
+      "keptHeightPct": 79
+    },
+    "urls": [
+      "/es/tours/free-tour-cerveza-bruselas",
+      "/en/tours/free-tour-beer-brussels",
+      "/it/tours/free-tour-birra-bruxelles"
+    ]
+  },
+  "tour_chocolate_cerveza_bruselas_es_7597daff89": {
+    "file": "/images/social/tour_chocolate_cerveza_bruselas_es_7597daff89-social-1200x630.jpg",
+    "width": 1200,
+    "height": 630,
+    "type": "image/jpeg",
+    "bytes": 125830,
+    "focusY": 0.5,
+    "source": {
+      "url": "https://api.belgotours.com/uploads/tour_chocolate_cerveza_bruselas_es_7597daff89.webp",
+      "width": 2400,
+      "height": 1800,
+      "keptHeightPct": 70
+    },
+    "urls": [
+      "/es/tours/tour-chocolate-cerveza-bruselas"
+    ]
+  },
+  "tour_privado_brujas_es_365fa753d8": {
+    "file": "/images/social/tour_privado_brujas_es_365fa753d8-social-1200x630.jpg",
+    "width": 1200,
+    "height": 630,
+    "type": "image/jpeg",
+    "bytes": 169539,
+    "focusY": 0.5,
+    "source": {
+      "url": "https://api.belgotours.com/uploads/tour_privado_brujas_es_365fa753d8.webp",
+      "width": 2400,
+      "height": 1800,
+      "keptHeightPct": 70
+    },
+    "urls": [
+      "/es/tours/tour-privado-brujas"
+    ]
+  },
+  "tour_privato_bruxelles_it_4aba8a7f39": {
+    "file": "/images/social/tour_privato_bruxelles_it_4aba8a7f39-social-1200x630.jpg",
+    "width": 1200,
+    "height": 630,
+    "type": "image/jpeg",
+    "bytes": 156280,
+    "focusY": 0.5,
+    "source": {
+      "url": "https://api.belgotours.com/uploads/tour_privato_bruxelles_it_4aba8a7f39.webp",
+      "width": 2400,
+      "height": 1800,
+      "keptHeightPct": 70
+    },
+    "urls": [
+      "/es/tours/tour-privado-bruselas",
+      "/en/tours/private-tour-brussels",
+      "/it/tours/tour-privato-bruxelles",
+      "/fr/tours/tour-prive-bruxelles"
+    ]
+  }
+}

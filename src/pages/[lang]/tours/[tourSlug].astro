@@ -9,6 +9,7 @@ export const prerender = false;
 import { getTourBySlug, getTourSlugs } from "../../../lib/api.js";
 import { getTourCatalog, getRelatedTours, cityLabel as localizedCityLabel, formatDuration as catalogDuration, priceLabel, type TourCity } from "@/lib/tourCatalog";
 import Layout from "@/layouts/Layout.astro";
+import socialImages from "@/data/social-images.json";
 import Icon from "@/components/icons/Icon.astro";
 
 import Header from "../../../components/Header.astro";
@@ -742,12 +743,38 @@ const dialogTexts: Record<string, { close: string }> = {
   fr: { close: "Fermer" },
 };
 const dialogText = dialogTexts[lang] ?? dialogTexts.es;
+
+// SOCIAL-SHARE-PREVIEWS-01 / SOCIAL-SHARE-FORMAT-02 — preview social (WhatsApp,
+// Facebook, X, LinkedIn, Telegram…), en este orden:
+//   1. variante panorámica (≈1.91:1, JPEG) de ESTA portada, buscada por el hash
+//      de Strapi en src/data/social-images.json (la genera
+//      reports/SOCIAL-SHARE-PREVIEWS/tools/build-social-images.mjs). Si la
+//      portada cambia en Strapi, su hash cambia y no hay variante: nunca se
+//      muestra una foto antigua ni de otro producto;
+//   2. la MISMA portada del hero (mismo archivo y orden de tamaños que
+//      mediaUrl(…, "large"), con el ancho/alto reales de ese tamaño);
+//   3. sin portada → Layout aplica el fallback global.
+const socialImage = (() => {
+  const img = heroMedia?.imagen;
+  if (!img) return null;
+  const variant = img.hash ? (socialImages as Record<string, any>)[img.hash] : null;
+  if (variant?.file) {
+    return { url: `https://belgotours.com${variant.file}`, width: variant.width, height: variant.height, type: variant.type, alt: tour.titulo };
+  }
+  const f = img.formats || {};
+  const chosen = [f.large, f.medium, f.small].find((x: any) => x?.url) || img;
+  const url = mediaUrl({ url: chosen.url });
+  return url
+    ? { url, width: chosen.width ?? null, height: chosen.height ?? null, type: chosen.mime ?? img.mime ?? null, alt: tour.titulo }
+    : null;
+})();
   ---
 
 <Layout
 title={metaTitle}
 description={metaDescription}
 canonical={canonicalUrl}
+socialImage={socialImage}
 >
 {tourSchema && (
 <script type="application/ld+json" set:html={JSON.stringify(tourSchema)} />
