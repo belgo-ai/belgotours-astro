@@ -677,7 +677,9 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
     <!-- Filtros de categorías — B11-HOME-TOUR-RESULTS-CRO: una sola fila (deslizable en móvil),
          categorías de producto (no modelo de pago) y sólo las que tienen tours reales -->
    {showFilters && (
-   <div class="bt-filter-row flex flex-nowrap md:flex-wrap md:justify-center gap-2 mb-5 md:mb-8 overflow-x-auto md:overflow-visible -mx-4 px-4 md:mx-0 md:px-0 py-1 md:py-0 scrollbar-hide" data-filters role="group" aria-label={(texts.filters as any).group}>
+   <!-- UX-RESPONSIVE-BOOKING-FIRST-01: en móvil los filtros se reparten en varias líneas
+        (antes una fila deslizable con el último filtro cortado en el borde) -->
+   <div class="bt-filter-row flex flex-wrap justify-center gap-2 mb-5 md:mb-8 py-1 md:py-0" data-filters role="group" aria-label={(texts.filters as any).group}>
    <button type="button" data-filter="all" aria-pressed="true"
     class="filter-btn bt-focus shrink-0 min-h-[44px] px-4 md:px-5 py-2 md:py-2.5 rounded-full bg-neutral-900 text-white text-sm font-semibold">
     {texts.filters.all}
@@ -692,18 +694,20 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
    )}
 
               <!-- Grid de Tours -->
+<!-- UX-RESPONSIVE-BOOKING-FIRST-01: móvil = lista vertical de una columna centrada
+     (antes carrusel horizontal con tarjetas de 80vw cortadas en el borde); tablet 2
+     columnas; escritorio 3. Mismas tarjetas, enlaces y orden.
+     Desde 768 px: filas flex centradas (justify-center) para que una fila
+     incompleta (1 tour en FR, 4.º tour, filtros) quede centrada; separación con
+     márgenes (no flex gap, que exige Safari 14.1). -->
 <div class="
-  flex gap-4 md:gap-6 overflow-x-auto pb-4 snap-x snap-mandatory
-  md:grid md:grid-cols-2 md:overflow-visible md:pb-0
-  lg:grid-cols-3
-  -mx-4 px-4 md:mx-0 md:px-0
-  scrollbar-hide
+  grid grid-cols-1 gap-4 max-w-xl mx-auto
+  md:max-w-none md:flex md:flex-wrap md:justify-center md:gap-0 md:-mx-3 md:-mb-6
 ">
   {toursDestacados.map((tour) => (
  <article
   data-category={tour.categoria}
-  class="relative bg-white rounded-2xl ring-1 ring-black/5 hover:shadow-card transition-shadow duration-200 group tour-card flex flex-col overflow-hidden
-         flex-shrink-0 w-[80vw] md:w-auto snap-start"
+  class="relative bg-white rounded-2xl ring-1 ring-black/5 hover:shadow-card transition-shadow duration-200 group tour-card flex flex-col overflow-hidden min-w-0 md:w-[calc(50%-1.5rem)] md:mx-3 md:mb-6 lg:w-[calc(33.333%-1.5rem)]"
 >
       <!-- Gate 22D — tarjeta completa clicable (CRO): capa "stretched
            link" que cubre toda la superficie no interactiva de la
@@ -737,7 +741,7 @@ const getTourUrl = (tourSlug: string, lang: string, tourIdiomas: string[]) => {
             <img
               src={tour.imagen}
               srcset={tour.imagenSrcSet || undefined}
-              sizes={tour.imagenSrcSet ? "(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 80vw" : undefined}
+              sizes={tour.imagenSrcSet ? "(min-width: 1024px) 33vw, (min-width: 768px) 50vw, (min-width: 576px) 36rem, 100vw" : undefined}
               alt={tour.alt || tour.titulo}
               width={IMAGE_DIMENSIONS[tour.imagen]?.w || tour.imagenWidth || undefined}
               height={IMAGE_DIMENSIONS[tour.imagen]?.h || tour.imagenHeight || undefined}

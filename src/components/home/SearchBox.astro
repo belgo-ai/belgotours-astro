@@ -438,7 +438,8 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
   if (selectedLang) renderTours(false);
   // Cambio de ancho (giro de tablet, ventana): en escritorio se muestran todos los pasos; si aún no
   // había ciudad, se recupera el estado de escritorio (Bruselas + idioma de la Home).
-  mq.addEventListener("change", () => {
+  // UX-RESPONSIVE-BOOKING-FIRST-01: Safari < 14 sólo tiene addListener.
+  const onModeChange = () => {
     if (!mq.matches && !selectedCity) {
       selectedCity = "brussels";
       cityBtns.forEach(b => b.setAttribute("aria-pressed", b.dataset.city === "brussels" ? "true" : "false"));
@@ -447,7 +448,9 @@ const defaultLang = (["es","en","it","fr"].includes(lang) ? lang : null) as stri
     }
     syncStage();
     renderTours(false);
-  });
+  };
+  if (typeof mq.addEventListener === "function") mq.addEventListener("change", onModeChange);
+  else mq.addListener(onModeChange);
 })();
 </script>
 

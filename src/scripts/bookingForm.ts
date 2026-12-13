@@ -632,7 +632,10 @@ function clearFieldError(el: HTMLInputElement) {
       const [one, many] = NAV_PEOPLE[lang] || NAV_PEOPLE.es;
       const people = `${total} ${total === 1 ? one : many}`;
 
-      el.replaceChildren();
+      // Vacía el resumen. FINAL-INTEGRATION-UX-01: no replaceChildren()
+      // (Chrome/WebView 86+, Safari 14+); en Chrome 80 lanzaba TypeError y
+      // el calendario se quedaba sin horarios. textContent = "" es equivalente.
+      el.textContent = "";
       if (state.selectedDate && state.selectedTime) {
         // Sin recorte: en pantallas estrechas salta de línea por el "·",
         // nunca se pierde la hora

@@ -808,7 +808,7 @@ socialImage={socialImage}
      (desde abajo en móvil, desde la izquierda en escritorio). -->
 <section 
   id="tour-hero"
-  class="relative flex items-end md:items-center overflow-hidden min-h-[30rem] md:min-h-[min(84vh,46rem)]">
+  class="bt-tour-hero relative flex items-end md:items-center overflow-hidden md:min-h-[min(84vh,46rem)]">
 <div class="absolute inset-0 z-0">
 {tour.heroMedia?.video ? (
 <video
@@ -848,7 +848,7 @@ decoding="async"
 <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/65 to-black/40 md:bg-gradient-to-r md:from-black/75 md:via-black/45 md:to-black/15"></div>
 </div>
 
-<div class="container relative z-10 mx-auto max-w-7xl px-4 pt-16 pb-6 md:py-16">
+<div class="container relative z-10 mx-auto max-w-7xl px-4 pt-10 pb-6 md:py-16">
 <div class="max-w-2xl text-white">
 <!-- Badges -->
 {(tour.badges?.length || tour.elementosUnicos?.gamificacion) && (
@@ -1397,6 +1397,31 @@ class="bt-btn min-h-[52px] border border-white/40 text-white hover:bg-white/10"
 /* ======================================================
    BOOKING PANEL — MOBILE FIRST (BOTTOM SHEET)
 ====================================================== */
+/* UX-RESPONSIVE-BOOKING-FIRST-01 — hero móvil: antes min-height fijo de 30rem
+   (480 px) con el contenido abajo: «Reservar ahora» quedaba en y≈525 px fuera
+   cual fuera la pantalla (oculto a 320×480 y bajo la barra del navegador a
+   320×568 o 360×560). Ahora la altura mínima se limita a lo que cabe en la
+   pantalla visible (cabecera + CTA), sin pasar de 30rem.
+   Cadena de respaldo: 22rem (sin min()) → 100vh menos la barra del navegador
+   (sin svh) → 100svh (pantalla visible con barras). El contenido siempre
+   puede hacer crecer el hero: nunca se recorta el título. */
+@media (max-width: 767px) {
+  .bt-tour-hero {
+    min-height: 22rem;
+    min-height: min(30rem, calc(100vh - 9rem));
+    min-height: min(30rem, calc(100svh - 5.5rem));
+  }
+}
+/* Pantallas bajas (≤560 px de alto: 320×480, horizontal): títulos largos
+   (p. ej. FR «tour privé», H1 de 3 líneas) empujaban el CTA fuera de pantalla.
+   Sólo tipografía y márgenes; el texto del H1 y del claim no cambia. */
+@media (max-width: 767px) and (max-height: 560px) {
+  .bt-tour-hero > .container { padding-top: 1.25rem; }
+  .bt-tour-hero h1 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+  .bt-tour-hero h1 + p { margin-bottom: 0.75rem; }
+  .bt-tour-hero h1 + p + div { margin-bottom: 0.75rem; }
+}
+
 .booking-panel {
   position: fixed;
   left: 0;
@@ -1460,6 +1485,27 @@ class="bt-btn min-h-[52px] border border-white/40 text-white hover:bg-white/10"
   .booking-panel {
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
+  }
+
+  /* UX-RESPONSIVE-BOOKING-FIRST-01 — móvil/tablet: el panel se ancla arriba y
+     abajo a la pantalla visible (top:0 + bottom:0) y reparte su altura en
+     columna: barra superior fija + contenido que se desplaza. No depende de
+     100dvh: en navegadores sin dvh el respaldo 100vh medía más que la zona
+     visible con la barra del navegador y dejaba parte del panel fuera. */
+  .booking-panel {
+    top: 0;
+    height: auto;
+    max-height: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .booking-panel .panel-topbar {
+    flex: none;
+  }
+  .booking-panel .panel-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
   }
 
   .booking-panel .panel-content {

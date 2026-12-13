@@ -96,9 +96,15 @@ const t = textsByLang[lang] || textsByLang.es;
      oscurecido inferior para leer el texto); escritorio en dos columnas (título +
      buscador | foto) sin blobs decorativos: el buscador entra en el
      primer pantallazo en lugar de empezar a ~615 px. -->
-<section class="bt-home-hero relative overflow-visible bg-neutral-950 text-white pt-4 pb-10 lg:pt-8 lg:pb-14">
-  <!-- Imagen de fondo móvil -->
-  <div class="absolute inset-x-0 top-0 h-[30rem] lg:hidden">
+<section class="bt-home-hero relative overflow-visible bg-neutral-950 text-white pt-4 pb-6 lg:pt-8 lg:pb-14">
+  <!-- Imagen de fondo móvil.
+       UX-RESPONSIVE-BOOKING-FIRST-01: antes medía siempre 30rem (480 px) y la
+       sección sólo ~320–370 px: la foto se salía de la sección (overflow
+       visible) y tapaba el H2 «Nuestros Tours» y su entradilla (texto oscuro
+       sobre foto oscura) en todos los idiomas por debajo de 1024 px. Ahora
+       ocupa la altura real de la sección, con el mismo tope de 30rem.
+       top/bottom explícitos (no `inset`) para navegadores antiguos. -->
+  <div class="absolute left-0 right-0 top-0 bottom-0 max-h-[30rem] lg:hidden">
     <!-- B10 Fase 3 — sólo móvil/tablet: el contenedor está oculto desde
          1024 px, pero el <img> se descargaba igual (99 KB, prioridad alta).
          La fuente vacía para ≥1024 evita esa descarga. -->
@@ -110,7 +116,10 @@ const t = textsByLang[lang] || textsByLang.es;
            loading="eager" fetchpriority="high" />
     </picture>
     <div class="absolute inset-0 bg-neutral-950/50"></div>
-    <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-neutral-950 to-transparent"></div>
+    <!-- Degradado anclado arriba y abajo (mismo aspecto: oscurece sólo la mitad
+         inferior). Con `bottom-0 h-1/2` su borde superior se movía cuando la
+         sección se compacta al cargar (CLS 0,093 en laboratorio). -->
+    <div class="absolute left-0 right-0 top-0 bottom-0 bg-gradient-to-t from-neutral-950 via-transparent via-50% to-transparent"></div>
   </div>
 
   <div class="container relative mx-auto px-4 max-w-7xl">

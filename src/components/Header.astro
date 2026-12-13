@@ -77,7 +77,7 @@ const ENABLE_BLOG = false;
 <!-- A11Y-01: sticky (accesible durante el scroll). Debe ser hijo directo
      del slot "header" de Layout o de <main> para que sticky funcione. -->
 <header id="siteHeader" class="sticky top-0 z-50 w-full bg-brand-black text-white border-b border-white/10 backdrop-blur-lg">
-  <div class="container flex items-center justify-between py-3 md:py-4">
+  <div class="container flex items-center justify-between py-2 md:py-4">
 
     <!-- LOGO -->
     <a href={`/${lang}`} class="flex items-center gap-3">
@@ -88,7 +88,7 @@ const ENABLE_BLOG = false;
         alt=""
         width="261"
         height="200"
-        class="h-11 md:h-12 w-auto"
+        class="h-10 md:h-12 w-auto"
         loading="eager"
       />
       <span class="text-lg font-semibold tracking-wide">BelgoTours</span>
@@ -365,9 +365,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // Al pasar a escritorio el menú móvil deja de existir
-    window.matchMedia("(min-width: 768px)").addEventListener("change", (mq) => {
+    // UX-RESPONSIVE-BOOKING-FIRST-01: Safari < 14 sólo tiene addListener en
+    // MediaQueryList; addEventListener lanzaría TypeError.
+    const desktopMQ = window.matchMedia("(min-width: 768px)");
+    const onDesktopChange = (mq: MediaQueryListEvent | MediaQueryList) => {
       if (mq.matches && isMenuOpen()) setMenuOpen(false);
-    });
+    };
+    if (typeof desktopMQ.addEventListener === "function") desktopMQ.addEventListener("change", onDesktopChange);
+    else desktopMQ.addListener(onDesktopChange);
   }
 });
 </script>

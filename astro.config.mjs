@@ -21,6 +21,15 @@ export default defineConfig({
   ],
 
   vite: {
+    // UX-RESPONSIVE-BOOKING-FIRST-01 — compatibilidad con móviles antiguos:
+    // esbuild rebaja la sintaxis JS (p. ej. `||=`, Chrome 85+) y el CSS
+    // (p. ej. `inset`, Chrome 87+ / Safari 14.1+) a lo que entienden
+    // Chrome/Android WebView 80, Safari 13.1, Firefox 78 y Edge 88.
+    // Sin polyfills ni dependencias nuevas.
+    build: {
+      target: ["es2020", "chrome80", "safari13.1", "firefox78", "edge88"],
+      cssTarget: ["chrome80", "safari13.1", "firefox78", "edge88"],
+    },
     resolve: {
       alias: {
         '@': path.resolve('./src'),
