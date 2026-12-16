@@ -4,6 +4,7 @@ export const prerender = false;
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
+import GoogleReputation from "@/components/reviews/GoogleReputation.astro";
 
 // B11 — página de entidad de BelgoTours (ENTITY OWNER URL). Sólo ES en
 // este Gate: cualquier otro idioma → 404 (sin fallback disfrazado,
@@ -175,6 +176,10 @@ const schema = {
           <a href={PROFILES.getyourguide} rel="noopener">GetYourGuide</a>. Para cualquier duda, nos
           puedes escribir por <a href="https://wa.me/32489829468" rel="noopener">WhatsApp</a>.
         </p>
+      </div>
+
+      <div class="mt-10">
+        <GoogleReputation lang="es" variant="about" />
       </div>
 
       <p class="mt-10">

@@ -1,0 +1,314 @@
+---
+// GOOGLE-REVIEWS-WEB-INTEGRATION-01 — reputación de EMPRESA en Google.
+//
+// - Las reseñas de Google son de la empresa (perfil único de Belgo
+//   Tours en Google), nunca de un tour concreto: se rotulan siempre así
+//   y van separadas de las reseñas propias por producto (ReviewsPro).
+// - Sin cifras escritas a mano, sin copiar reseñas, sin schema: el
+//   contenido de Google sólo existe dentro del elemento oficial de
+//   Places UI Kit (gmp-place-details), con su atribución.
+// - Privacidad/rendimiento: NO se carga nada de Google al abrir la
+//   página. El elemento se carga sólo cuando el visitante pulsa el
+//   botón (1 carga facturable por clic, cupo gratuito + tope diario).
+// - Navegadores no soportados por Maps JS, sin clave, error o cuota
+//   agotada: quedan los dos enlaces oficiales (siempre visibles).
+interface Props {
+  lang: "es" | "en" | "it" | "fr" | "pt";
+  variant: "home" | "about" | "tour";
+}
+
+const { lang, variant } = Astro.props;
+
+// Perfil oficial protegido (CID 15024289328135069142). El Place ID se
+// deriva del feature ID 0x418524c2878f9f59:0xd080ff8ab62eddd6 y se
+// verificó con el propio elemento (nombre «Belgo Tours»).
+const PLACE_ID = "ChIJWZ-Ph8IkhUER1t0utor_gNA";
+const PROFILE_URL = "https://www.google.com/maps?cid=15024289328135069142";
+const WRITE_REVIEW_URL = "https://g.page/r/CdbdLraK_4DQEBM/review";
+const GOOGLE_PRIVACY_URL = `https://policies.google.com/privacy?hl=${lang}`;
+
+// Clave de navegador restringida por referer + API (pública por diseño).
+// Sin clave: sólo enlaces, sin botón.
+const MAPS_KEY = (import.meta.env.PUBLIC_GOOGLE_MAPS_KEY || "").trim();
+
+const T = {
+  es: {
+    title: "BelgoTours en Google",
+    leadPage: "Lo que opinan nuestros viajeros en nuestro perfil oficial de Google. Valoran a la empresa en todas sus experiencias.",
+    leadTour: "Valoración de la empresa en Google, sobre todas nuestras experiencias (no sólo este tour).",
+    view: "Ver opiniones en Google",
+    write: "Escribir una opinión",
+    show: "Mostrar opiniones de Google aquí",
+    notice: "Al pulsar, tu navegador cargará contenido de Google Maps y Google recibirá tu dirección IP.",
+    privacy: "Privacidad de Google",
+    loading: "Cargando opiniones de Google…",
+    error: "No se han podido cargar las opiniones de Google aquí. Puedes leerlas directamente en Google.",
+    newTab: "(se abre en una pestaña nueva)",
+  },
+  en: {
+    title: "BelgoTours on Google",
+    leadPage: "What our travellers say on our official Google profile. They rate the company across all our experiences.",
+    leadTour: "The company's Google rating, across all our experiences (not only this tour).",
+    view: "See reviews on Google",
+    write: "Write a review",
+    show: "Show Google reviews here",
+    notice: "When you click, your browser will load Google Maps content and Google will receive your IP address.",
+    privacy: "Google Privacy",
+    loading: "Loading Google reviews…",
+    error: "Google reviews could not be loaded here. You can read them directly on Google.",
+    newTab: "(opens in a new tab)",
+  },
+  it: {
+    title: "BelgoTours su Google",
+    leadPage: "Cosa dicono i nostri viaggiatori sul nostro profilo ufficiale Google. Valutano l'azienda in tutte le nostre esperienze.",
+    leadTour: "La valutazione dell'azienda su Google, su tutte le nostre esperienze (non solo questo tour).",
+    view: "Leggi le recensioni su Google",
+    write: "Scrivi una recensione",
+    show: "Mostra qui le recensioni di Google",
+    notice: "Cliccando, il tuo browser caricherà contenuti di Google Maps e Google riceverà il tuo indirizzo IP.",
+    privacy: "Privacy di Google",
+    loading: "Caricamento delle recensioni di Google…",
+    error: "Non è stato possibile caricare qui le recensioni di Google. Puoi leggerle direttamente su Google.",
+    newTab: "(si apre in una nuova scheda)",
+  },
+  fr: {
+    title: "BelgoTours sur Google",
+    leadPage: "Ce que disent nos voyageurs sur notre profil Google officiel. Ils évaluent l'entreprise pour l'ensemble de nos expériences.",
+    leadTour: "La note de l'entreprise sur Google, pour l'ensemble de nos expériences (pas seulement cette visite).",
+    view: "Voir les avis sur Google",
+    write: "Écrire un avis",
+    show: "Afficher les avis Google ici",
+    notice: "En cliquant, votre navigateur chargera du contenu Google Maps et Google recevra votre adresse IP.",
+    privacy: "Confidentialité Google",
+    loading: "Chargement des avis Google…",
+    error: "Les avis Google n'ont pas pu être chargés ici. Vous pouvez les lire directement sur Google.",
+    newTab: "(s'ouvre dans un nouvel onglet)",
+  },
+  pt: {
+    title: "BelgoTours no Google",
+    leadPage: "O que dizem os nossos viajantes no nosso perfil oficial do Google. Avaliam a empresa em todas as nossas experiências.",
+    leadTour: "A avaliação da empresa no Google, sobre todas as nossas experiências (não só este tour).",
+    view: "Ver avaliações no Google",
+    write: "Escrever uma avaliação",
+    show: "Mostrar aqui as avaliações do Google",
+    notice: "Ao clicar, o seu navegador carregará conteúdo do Google Maps e o Google receberá o seu endereço IP.",
+    privacy: "Privacidade do Google",
+    loading: "A carregar as avaliações do Google…",
+    error: "Não foi possível carregar aqui as avaliações do Google. Pode lê-las diretamente no Google.",
+    newTab: "(abre num novo separador)",
+  },
+} as const;
+
+const t = T[lang] ?? T.es;
+const isTour = variant === "tour";
+const isHome = variant === "home";
+const headingId = `gr-title-${variant}`;
+---
+
+<section
+  class:list={["gr", `gr--${variant}`, isHome && "bt-section"]}
+  aria-labelledby={headingId}
+  data-gr
+  data-key={MAPS_KEY || undefined}
+  data-place={PLACE_ID}
+  data-lang={lang}
+>
+  <div class:list={["gr-inner", isHome && "container mx-auto px-4"]}>
+    <div class="gr-card">
+      {isTour ? (
+        <h3 id={headingId} class="gr-title">{t.title}</h3>
+      ) : (
+        <h2 id={headingId} class="bt-h2 gr-title">{t.title}</h2>
+      )}
+      <p class="gr-lead">{isTour ? t.leadTour : t.leadPage}</p>
+
+      <div class="gr-actions">
+        <a class="gr-btn gr-btn--primary" href={PROFILE_URL} target="_blank" rel="noopener" data-gr-link="view">
+          {t.view}<span class="sr-only"> {t.newTab}</span>
+        </a>
+        <a class="gr-btn" href={WRITE_REVIEW_URL} target="_blank" rel="noopener" data-gr-link="write">
+          {t.write}<span class="sr-only"> {t.newTab}</span>
+        </a>
+      </div>
+
+      {MAPS_KEY && (
+        <div class="gr-embed" data-gr-embed hidden>
+          <button type="button" class="gr-btn gr-btn--load" data-gr-load aria-controls={`gr-slot-${variant}`}>
+            {t.show}
+          </button>
+          <p class="gr-notice">
+            {t.notice}
+            <a href={GOOGLE_PRIVACY_URL} target="_blank" rel="noopener">{t.privacy}<span class="sr-only"> {t.newTab}</span></a>
+          </p>
+          <p class="gr-status" data-gr-status role="status" aria-live="polite"></p>
+          <div class="gr-slot" id={`gr-slot-${variant}`} data-gr-slot
+               data-msg-loading={t.loading} data-msg-error={t.error}></div>
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .gr--tour { margin-top: 2rem; }
+  /* .gr-btn fija display: sin esto, [hidden] no ocultaría el botón tras cargar */
+  .gr [hidden] { display: none !important; }
+  .gr-card {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 1.25rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 1rem;
+    background: #fff;
+  }
+  .gr--tour .gr-card, .gr--about .gr-card { max-width: none; }
+  .gr-title { margin: 0; }
+  h3.gr-title { font-size: 1.125rem; font-weight: 700; color: #171717; }
+  .gr-lead { margin: .5rem 0 0; color: #525252; font-size: .95rem; line-height: 1.5; }
+  .gr-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+  .gr-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 48px; padding: .625rem 1.125rem;
+    border: 1px solid #0f172a; border-radius: .75rem;
+    background: #fff; color: #0f172a;
+    font-weight: 600; font-size: .95rem; line-height: 1.2; text-align: center;
+    text-decoration: none; cursor: pointer;
+  }
+  .gr-btn:hover { background: #f1f5f9; }
+  .gr-btn:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+  .gr-btn--primary { background: #0f172a; color: #fff; }
+  .gr-btn--primary:hover { background: #1e293b; }
+  .gr-embed { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid #f1f5f9; }
+  .gr-notice { margin: .5rem 0 0; font-size: .8rem; color: #525252; line-height: 1.45; }
+  .gr-notice a { color: inherit; text-decoration: underline; }
+  .gr-status { margin: .5rem 0 0; font-size: .9rem; color: #404040; }
+  .gr-status:empty { display: none; }
+  .gr-slot { margin-top: .75rem; }
+  .gr-slot:empty { display: none; }
+  /* El elemento se crea por JS: sin :global no recibe el estilo con ámbito.
+     Altura libre (sin scroll interno, más cómodo en móvil); ancho dentro
+     del rango recomendado por Google (250–400 px). */
+  .gr-slot :global(gmp-place-details) {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    border: 1px solid #e5e7eb;
+    border-radius: .75rem;
+    color-scheme: light;
+    background-color: #fff;
+    --gmp-mat-font-family: inherit;
+  }
+  @media (max-width: 400px) {
+    .gr-actions .gr-btn { flex: 1 1 100%; }
+    .gr-btn--load { width: 100%; }
+  }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+  }
+</style>
+
+<script>
+  // Sólo se ejecuta en navegadores con módulos ES. Comprobaciones de
+  // soporte equivalentes a las «últimas versiones» que exige Maps JS;
+  // si no se cumplen, el botón sigue oculto y quedan los enlaces.
+  type BTA = { trackEvent?: (n: string, p?: Record<string, unknown>) => void };
+  const w = window as unknown as { BTAnalytics?: BTA; google?: any };
+
+  function supported(): boolean {
+    try {
+      return (
+        typeof (window as any).structuredClone === "function" &&
+        "customElements" in window &&
+        typeof Element.prototype.attachShadow === "function" &&
+        typeof (Array.prototype as any).at === "function"
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  let bootPromise: Promise<void> | null = null;
+  function loadMaps(key: string, lang: string): Promise<void> {
+    if (bootPromise) return bootPromise;
+    bootPromise = new Promise((resolve, reject) => {
+      const cb = "__btGrMapsReady";
+      (window as any)[cb] = () => resolve();
+      const p = new URLSearchParams({
+        key,
+        v: "weekly",
+        libraries: "places",
+        language: lang,
+        loading: "async",
+        callback: cb,
+      });
+      const s = document.createElement("script");
+      s.src = `https://maps.googleapis.com/maps/api/js?${p.toString()}`;
+      s.async = true;
+      s.onerror = () => reject(new Error("maps-load"));
+      document.head.appendChild(s);
+    });
+    return bootPromise;
+  }
+
+  function init(root: HTMLElement) {
+    const embed = root.querySelector<HTMLElement>("[data-gr-embed]");
+    const btn = root.querySelector<HTMLButtonElement>("[data-gr-load]");
+    const slot = root.querySelector<HTMLElement>("[data-gr-slot]");
+    const status = root.querySelector<HTMLElement>("[data-gr-status]");
+    const key = root.dataset.key;
+    const place = root.dataset.place;
+    const lang = root.dataset.lang || "es";
+    if (!embed || !btn || !slot || !status || !key || !place) return;
+    if (!supported()) return; // sin botón: sólo enlaces
+    embed.hidden = false;
+
+    const track = (name: string) => {
+      try { w.BTAnalytics?.trackEvent?.(name, { content_language: lang }); } catch { /* noop */ }
+    };
+    root.querySelectorAll<HTMLAnchorElement>("[data-gr-link]").forEach((a) => {
+      a.addEventListener("click", () => track(a.dataset.grLink === "write" ? "google_review_write" : "google_reviews_view"));
+    });
+
+    const fail = () => {
+      slot.innerHTML = "";
+      status.textContent = slot.dataset.msgError || "";
+      btn.hidden = true;
+    };
+
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      status.textContent = slot.dataset.msgLoading || "";
+      track("google_reviews_open");
+      const timer = window.setTimeout(fail, 12000);
+      try {
+        await loadMaps(key, lang);
+        await w.google.maps.importLibrary("places");
+        const el = document.createElement("gmp-place-details");
+        el.innerHTML =
+          `<gmp-place-details-place-request place="${place}"></gmp-place-details-place-request>` +
+          `<gmp-place-content-config>` +
+          `<gmp-place-rating></gmp-place-rating>` +
+          `<gmp-place-reviews></gmp-place-reviews>` +
+          `<gmp-place-attribution light-scheme-color="gray" dark-scheme-color="white"></gmp-place-attribution>` +
+          `</gmp-place-content-config>`;
+        el.addEventListener("gmp-load", () => {
+          window.clearTimeout(timer);
+          status.textContent = "";
+          btn.hidden = true;
+        });
+        el.addEventListener("gmp-error", () => {
+          window.clearTimeout(timer);
+          fail();
+        });
+        slot.appendChild(el);
+      } catch {
+        window.clearTimeout(timer);
+        fail();
+      }
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-gr]").forEach(init);
+</script>

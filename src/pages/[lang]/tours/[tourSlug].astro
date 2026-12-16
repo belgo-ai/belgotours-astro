@@ -18,6 +18,7 @@ import Footer from "../../../components/Footer.astro";
 import ReviewsPro from "@/components/reviews-pro/ReviewsPro.astro";
 import TourReviewForm from "@/components/reviews-pro/TourReviewForm.astro";
 import AuthorityTrust from "@/components/AuthorityTrust.astro";
+import GoogleReputation from "@/components/reviews/GoogleReputation.astro";
 // import GuidesSection from "../../../components/GuidesSection.astro";
 import GuidesSectionTour from "../../../components/tours/GuidesSectionTour.astro";
 
@@ -1207,6 +1208,10 @@ class="bt-btn min-h-[52px] border border-white/40 text-white hover:bg-white/10"
 
       <!-- Reviews -->
       <ReviewsPro lang={lang} tourSlug={tour.slug} />
+
+      <!-- GOOGLE-REVIEWS-WEB-INTEGRATION-01 — reputación de EMPRESA en
+           Google, separada y rotulada; no alimenta el schema del tour -->
+      <GoogleReputation lang={lang} variant="tour" />
 
       <!-- Gate 17 — formulario público de reseña (canal adicional al
            flujo verificado por token, mismo modelo/moderación) -->
